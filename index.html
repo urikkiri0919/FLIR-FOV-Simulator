@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G620a · OGI 3D 화각 미리보기</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLIR FOV Simulator · 3D 화각 미리보기</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1420;color:#ebf3fb;font:15px/1.55 system-ui,sans-serif}main{max-width:1210px;margin:auto;padding:26px 24px}.kicker{color:#76e7e0;font-size:12px;font-weight:750;letter-spacing:.09em}h1{font-size:clamp(25px,4.4vw,38px);letter-spacing:-.04em;margin:4px 0}header{margin-bottom:21px}p{margin:0}.muted,small{color:#b2c3d7}.layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:15px;align-items:start}aside,section{background:#121f30;border:1px solid #304258;border-radius:14px;overflow:hidden}aside{padding:16px}h2{font-size:17px;margin:0 0 12px}label{display:block;color:#c2d3e5;font-size:13px;font-weight:650;margin:10px 0 4px}select,input{width:100%;border:1px solid #435873;border-radius:7px;background:#0c1826;color:#f2f8ff;font:inherit;padding:7px 9px;color-scheme:dark}select:focus-visible,input:focus-visible{outline:2px solid #75e9e1;outline-offset:1px}select:disabled{opacity:.5}.hint{display:block;margin-top:5px;font-size:12px}.source{margin-top:14px;padding-top:12px;border-top:1px solid #304258;font-size:12px;color:#b2c3d7}.source a{color:#82e5df}.scene-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:13px 16px}.scene-head h2{margin:0}.badge{color:#96e8e3;background:#193c48;border-radius:30px;padding:4px 9px;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 16px 12px;gap:8px}.metric{background:#0d1827;border:1px solid #293e56;border-radius:9px;padding:7px 10px}.metric span{display:block;font-size:12px;color:#b2c3d7}.metric strong{display:block;font-size:clamp(15px,2.4vw,23px);font-variant-numeric:tabular-nums}svg{display:block;width:100%;height:auto;background:#0d1929}svg text{font-family:system-ui,sans-serif;paint-order:stroke;stroke:#0d1929;stroke-width:4px;stroke-linejoin:round}.legend{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px 17px;border-top:1px solid #293e56;font-size:12px;color:#bdd0e2}.dot{width:8px;height:8px;display:inline-block;background:#73e6de;border-radius:2px;margin-right:5px}.dot.tank{background:#f4ae6b}.note{margin-top:10px;font-size:13px;color:#b2c3d7}.notice{padding:2px 16px 12px;font-size:12px;color:#c9d9eb;min-height:30px}.error{color:#ffd393}.notice[hidden]{display:none}@media(max-width:680px){main{padding:14px}.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px}aside h2,.source{grid-column:1/-1}aside h2{margin-bottom:0}}
 </style><style>
-#camera-height[aria-invalid=true],#camera-pitch[aria-invalid=true],#camera-yaw[aria-invalid=true]{outline:1px solid #ffd393}.workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px;align-items:start}.editor{padding:14px 16px}.editor h2{margin-bottom:7px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.toolrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.editor button,.view-tools button{border:1px solid #4b6a84;border-radius:7px;background:#1e374b;color:#ecf7fe;font:inherit;padding:6px 10px;cursor:pointer}.editor button:disabled{opacity:.55;cursor:default}.editor legend{font-weight:650;font-size:13px;color:#c4d8ea}.editor fieldset{margin:10px 0 0;border:1px solid #334b65;border-radius:8px;padding:3px 8px 8px;min-width:0}.editor fieldset label{margin-top:5px}.view-tools{padding:0 15px 12px}.view-tools .controls{align-items:end}.view-tools input{font-size:14px;padding:5px 7px}.view-tools .toolrow{align-items:center;justify-content:space-between}.stage-wrap{position:relative;line-height:0}.stage-wrap canvas{width:100%;height:auto;display:block;background:#0d1929;cursor:grab;touch-action:none;border-block:1px solid #293e56}.stage-wrap canvas:active{cursor:grabbing}.editor input[aria-invalid=true]{outline:1px solid #ffd393}.editor .hint,.view-tools .hint{line-height:1.45}@media(max-width:680px){.workspace{grid-template-columns:1fr}}
+#camera-height[aria-invalid=true],#camera-pitch[aria-invalid=true],#camera-yaw[aria-invalid=true],#camera-x[aria-invalid=true],#camera-z[aria-invalid=true]{outline:1px solid #ffd393}.scene-files{background:#121f30;border:1px solid #304258;border-radius:14px;margin-bottom:15px;padding:4px 12px 10px}.scene-files .hint{display:block;margin-top:5px}#scene-file[hidden]{display:none}.workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px;align-items:start}.editor{padding:14px 16px}.editor h2{margin-bottom:7px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.toolrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.editor button,.view-tools button{border:1px solid #4b6a84;border-radius:7px;background:#1e374b;color:#ecf7fe;font:inherit;padding:6px 10px;cursor:pointer}.editor button:disabled{opacity:.55;cursor:default}.editor legend{font-weight:650;font-size:13px;color:#c4d8ea}.editor fieldset{margin:10px 0 0;border:1px solid #334b65;border-radius:8px;padding:3px 8px 8px;min-width:0}.editor fieldset label{margin-top:5px}.view-tools{padding:0 15px 12px}.view-tools .controls{align-items:end}.view-tools input{font-size:14px;padding:5px 7px}.view-tools .toolrow{align-items:center;justify-content:space-between}.stage-wrap{position:relative;line-height:0}.stage-wrap canvas{width:100%;height:auto;display:block;background:#0d1929;cursor:grab;touch-action:none;border-block:1px solid #293e56}.stage-wrap canvas:active{cursor:grabbing}.editor input[aria-invalid=true]{outline:1px solid #ffd393}.editor .hint,.view-tools .hint{line-height:1.45}@media(max-width:680px){.workspace{grid-template-columns:1fr}}
 </style></head><body><main>
-<header><p class="kicker">고정식 OGI · 화면 미리보기</p><h1>OGI 카메라 3D 화각 시뮬레이터</h1><p class="muted">FLIR G620a의 시야와 직접 배치한 물체를 같은 3D 공간에서 확인합니다.</p></header>
+<header><p class="kicker">고정식 카메라 · 화면 미리보기</p><h1>FLIR FOV Simulator</h1><p class="muted">FLIR 카메라의 시야와 직접 배치한 물체를 같은 3D 공간에서 확인합니다.</p></header>
+<div class="scene-files editor" aria-label="장면 파일"><div class="toolrow"><button id="scene-save" type="button">장면 저장</button><button id="scene-open" type="button">장면 불러오기</button></div><input id="scene-file" type="file" accept=".json,application/json" hidden><small class="hint">내 컴퓨터에 JSON 파일로 저장합니다. 파일을 열면 현재 장면이 교체됩니다.</small><p id="scene-status" class="hint" role="status"></p></div>
 <div class="layout"><aside aria-label="카메라 선택"><h2>카메라 및 거리</h2>
 <div><label for="series">1. 카메라 시리즈</label><select id="series"><option value="">시리즈 선택</option><option value="G620a" selected>G620a</option></select></div>
 <div><label for="model">2. 카메라 모델</label><select id="model"></select></div>
@@ -14,29 +15,82 @@
 <div><label for="camera-height">5. 카메라 높이 (m)</label><input id="camera-height" type="number" min="0" max="100" step="any" value="2.0" aria-describedby="camera-height-hint"><small class="hint" id="camera-height-hint">바닥에서 렌즈 중심까지 · 0.0–100.0 m</small></div>
 <div><label for="camera-yaw">6. 카메라 좌우각 (°)</label><input id="camera-yaw" type="number" min="0" max="360" step="any" value="0.0" aria-describedby="camera-yaw-hint"><small class="hint" id="camera-yaw-hint">0.0°는 +Z · 90.0°는 +X · 360.0°는 0.0°와 같은 방향</small></div>
 <div><label for="camera-pitch">7. 카메라 상하각 (°)</label><input id="camera-pitch" type="number" min="-90" max="90" step="any" value="0.0" aria-describedby="camera-pitch-hint"><small class="hint" id="camera-pitch-hint">−90.0°는 수직 위 · 0.0°는 수평 · +90.0°는 수직 아래</small></div>
-<div class="source">출처: 사용자가 공유한 <a href="https://flir.custhelp.com/app/answers/detail/a_id/6452" target="_blank" rel="noopener noreferrer">FLIR FOV 계산기</a> 캡처 3장</div></aside>
+<div class="controls pair"><div><label for="camera-x">8. 카메라 위치 X (m)</label><input id="camera-x" type="number" min="-360" max="360" step="any" value="0.0" aria-describedby="camera-coordinate-hint"></div><div><label for="camera-z">9. 카메라 위치 Z (m)</label><input id="camera-z" type="number" min="-360" max="360" step="any" value="0.0" aria-describedby="camera-coordinate-hint"></div></div>
+<small class="hint" id="camera-coordinate-hint">물체와 같은 바닥 좌표 기준 · X는 좌우, Z는 깊이</small>
+<div class="source">출처: 사용자가 공유한 <a href="https://flir.custhelp.com/app/answers/detail/a_id/6452" target="_blank" rel="noopener noreferrer">FLIR FOV 계산기</a> 캡처 기반</div></aside>
 <section aria-label="3D 시야 미리 보기"><div class="scene-head"><h2>3D 시야 미리 보기</h2><span id="badge" class="badge"></span></div>
 <div class="metrics" aria-live="polite"><div class="metric"><span>관측 거리</span><strong id="out-distance">—</strong></div><div class="metric"><span>수평거리</span><strong id="out-width">—</strong></div><div class="metric"><span>수직거리</span><strong id="out-height">—</strong></div></div><p id="notice" class="notice" role="status"></p>
 <div class="view-tools"><div class="toolrow"><small class="hint">조준점(◎)을 좌우·상하로 끌어 카메라 각도 조정 · 물체 드래그: 이동 · 빈 곳 드래그: 시점 회전 · 휠: 확대/축소</small><button id="view-reset" type="button">보기 초기화</button></div></div>
 <div class="stage-wrap"><canvas id="stage" width="1000" height="540" aria-label="OGI 카메라 시야와 물체를 볼 수 있는 3D 배치 장면"></canvas></div>
 <div class="legend"><span><i class="dot"></i>기하학적 시야</span><span><i class="dot tank"></i>현장 물체 · 시야 가림 판정 없음</span><span>점선: 카메라 시선 중심</span></div></section></div>
-<div class="workspace"><section class="editor" aria-label="공간 설정"><h2>공간 설정</h2><p class="muted">바닥 격자의 크기를 지정합니다. 카메라는 원점 바로 위에 있으며, 좌우각과 상하각으로 시야 방향을 조정합니다.</p><div class="controls pair"><div><label for="space-x" id="label-space-x">바닥 폭 X (m)</label><input id="space-x" type="number" step="any" inputmode="decimal"></div><div><label for="space-z" id="label-space-z">바닥 깊이 Z (m)</label><input id="space-z" type="number" step="any" inputmode="decimal"></div></div><small class="hint">좌표: X 좌우 · Y 높이 · Z 깊이. 보기 회전은 카메라나 물체의 위치·방향을 바꾸지 않습니다.</small></section>
+<div class="workspace"><section class="editor" aria-label="공간 설정"><h2>공간 설정</h2><p class="muted">바닥 격자의 크기를 지정합니다. 카메라와 물체는 같은 바닥 좌표를 사용합니다. 카메라 X·Z를 바꿔도 바닥의 원점은 그대로입니다.</p><div class="controls pair"><div><label for="space-x" id="label-space-x">바닥 폭 X (m)</label><input id="space-x" type="number" step="any" inputmode="decimal"></div><div><label for="space-z" id="label-space-z">바닥 깊이 Z (m)</label><input id="space-z" type="number" step="any" inputmode="decimal"></div></div><small class="hint">좌표: X 좌우 · Y 높이 · Z 깊이. 보기 회전은 카메라나 물체의 위치·방향을 바꾸지 않습니다.</small></section>
 <section class="editor" aria-label="물체 편집"><h2>물체 편집</h2><div class="controls pair"><div><label for="object-kind">추가할 물체</label><select id="object-kind"><option value="wall">벽</option><option value="box">박스</option><option value="cylinder">원통형 탱크</option></select></div><div class="toolrow"><button id="object-add" type="button">물체 추가</button></div></div><label for="object-list">편집할 물체</label><select id="object-list"></select><p id="object-status" class="hint" role="status"></p>
-<fieldset id="object-fields"><legend>선택한 물체</legend><div class="controls"><div><label for="object-w" id="label-object-w">폭 X (m)</label><input id="object-w" type="number" step="any" inputmode="decimal"></div><div><label for="object-h" id="label-object-h">높이 Y (m)</label><input id="object-h" type="number" step="any" inputmode="decimal"></div><div><label for="object-d" id="label-object-d">깊이 Z (m)</label><input id="object-d" type="number" step="any" inputmode="decimal"></div><div><label for="object-x" id="label-object-x">위치 X (m)</label><input id="object-x" type="number" step="any" inputmode="decimal"></div><div><label for="object-y" id="label-object-y">중심 높이 Y (m)</label><input id="object-y" type="number" step="any" inputmode="decimal"></div><div><label for="object-z" id="label-object-z">위치 Z (m)</label><input id="object-z" type="number" step="any" inputmode="decimal"></div><div><label for="object-rx" id="label-object-rx">물체 회전 X (°)</label><input id="object-rx" type="number" step="any" inputmode="decimal"></div><div><label for="object-ry" id="label-object-ry">물체 회전 Y (°)</label><input id="object-ry" type="number" step="any" inputmode="decimal"></div><div><label for="object-rz" id="label-object-rz">물체 회전 Z (°)</label><input id="object-rz" type="number" step="any" inputmode="decimal"></div></div><div class="toolrow"><button id="object-remove" type="button">선택 물체 삭제</button></div></fieldset><small class="hint">마우스로는 X/Z 방향으로 이동합니다. 물체 높이를 바꿔도 밑면 높이는 유지됩니다. 들어 올리려면 중심 높이 Y를 조절하세요. 이 미리보기의 배치는 새로고침 시 초기화됩니다.</small></section></div><p class="note">표에 없는 거리는 인접한 두 표 값 사이를 추정합니다. 이 화면은 가스 검출 성능을 예측하지 않습니다.</p>
+<fieldset id="object-fields"><legend>선택한 물체</legend><div class="controls"><div><label for="object-w" id="label-object-w">폭 X (m)</label><input id="object-w" type="number" step="any" inputmode="decimal"></div><div><label for="object-h" id="label-object-h">높이 Y (m)</label><input id="object-h" type="number" step="any" inputmode="decimal"></div><div><label for="object-d" id="label-object-d">깊이 Z (m)</label><input id="object-d" type="number" step="any" inputmode="decimal"></div><div><label for="object-x" id="label-object-x">위치 X (m)</label><input id="object-x" type="number" step="any" inputmode="decimal"></div><div><label for="object-y" id="label-object-y">중심 높이 Y (m)</label><input id="object-y" type="number" step="any" inputmode="decimal"></div><div><label for="object-z" id="label-object-z">위치 Z (m)</label><input id="object-z" type="number" step="any" inputmode="decimal"></div><div><label for="object-rx" id="label-object-rx">물체 회전 X (°)</label><input id="object-rx" type="number" step="any" inputmode="decimal"></div><div><label for="object-ry" id="label-object-ry">물체 회전 Y (°)</label><input id="object-ry" type="number" step="any" inputmode="decimal"></div><div><label for="object-rz" id="label-object-rz">물체 회전 Z (°)</label><input id="object-rz" type="number" step="any" inputmode="decimal"></div></div><div class="toolrow"><button id="object-remove" type="button">선택 물체 삭제</button></div></fieldset><small class="hint">마우스로는 X/Z 방향으로 이동합니다. 물체 높이를 바꿔도 밑면 높이는 유지됩니다. 들어 올리려면 중심 높이 Y를 조절하세요. 새로고침 전에 장면 파일로 저장할 수 있습니다.</small></section></div><p class="note">표에 없는 거리는 인접한 두 표 값 사이를 추정합니다. 이 화면은 가스 검출 성능을 예측하지 않습니다.</p>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const meters=value=>`${value.toFixed(1)} m`;
 const distances=[0.5,1,2,5,10,25,50,100];
 // FLIR calculator captures: each pair is full horizontal span and full vertical span, in meters.
-const data={G620a:{'G620a 24 deg':{lens:'23.6',min:0.3,sizes:[[.209,.167],[.417,.334],[.835,.668],[2.086,1.669],[4.173,3.338],[10.432,8.346],[20.864,16.691],[41.728,33.382]]},'G620a 14.5 deg':{lens:'14.4',min:0.5,sizes:[[.126,.101],[.253,.202],[.506,.404],[1.264,1.011],[2.528,2.022],[6.320,5.056],[12.640,10.112],[25.280,20.224]]},'G620a 6 deg':{lens:'6',min:2,sizes:[[.052,.042],[.104,.083],[.209,.167],[.522,.417],[1.043,.835],[2.608,2.086],[5.216,4.173],[10.432,8.346]]}}};
+const initialG620a={G620a:{'G620a 24 deg':{lens:'23.6',min:0.3,sizes:[[.209,.167],[.417,.334],[.835,.668],[2.086,1.669],[4.173,3.338],[10.432,8.346],[20.864,16.691],[41.728,33.382]]},'G620a 14.5 deg':{lens:'14.4',min:0.5,sizes:[[.126,.101],[.253,.202],[.506,.404],[1.264,1.011],[2.528,2.022],[6.320,5.056],[12.640,10.112],[25.280,20.224]]},'G620a 6 deg':{lens:'6',min:2,sizes:[[.052,.042],[.104,.083],[.209,.167],[.522,.417],[1.043,.835],[2.608,2.086],[5.216,4.173],[10.432,8.346]]}}};
+const importedCatalog=[
+["Ax5","A35","13",0.3,[[0.109,0.087],[0.218,0.174],[0.435,0.348],[1.088,0.87],[2.176,1.741],[5.44,4.352],[10.88,8.704],[21.76,17.408]]],
+["Ax5","A35","25",0.076,[[0.209,0.167],[0.419,0.335],[0.837,0.67],[2.093,1.674],[4.186,3.348],[10.464,8.371],[20.928,16.742],[41.856,33.485]]],
+["Ax5","A35","45",0.025,[[0.363,0.29],[0.725,0.58],[1.451,1.161],[3.627,2.902],[7.254,5.804],[18.136,14.509],[36.272,29.018],[72.544,58.035]]],
+["Ax5","A35","69",0.032,[[0.608,0.486],[1.216,0.973],[2.432,1.946],[6.08,4.864],[12.16,9.728],[30.4,24.32],[60.8,48.64],[121.6,97.28]]],
+["Axxx","A400","14",1.0,[[0.12,0.09],[0.24,0.18],[0.48,0.36],[1.2,0.9],[2.4,1.8],[6.0,4.5],[12.0,9.0],[24.0,18.0]]],
+["Axxx","A400","24",0.15,[[0.21,0.157],[0.419,0.314],[0.838,0.629],[2.096,1.572],[4.192,3.144],[10.48,7.86],[20.96,15.72],[41.92,31.44]]],
+["Axxx","A400","42",0.15,[[0.386,0.289],[0.771,0.578],[1.542,1.157],[3.856,2.892],[7.712,5.784],[19.28,14.46],[38.56,28.92],[77.12,57.84]]],
+["Axxx","A400","6",5.0,[[0.054,0.041],[0.109,0.082],[0.218,0.163],[0.544,0.408],[1.088,0.816],[2.72,2.04],[5.44,4.08],[10.88,8.16]]],
+["Axxx","A400","80",0.1,[[0.832,0.624],[1.664,1.248],[3.328,2.496],[8.32,6.24],[16.64,12.48],[41.6,31.2],[83.2,62.4],[166.4,124.8]]],
+["Axx","A40","29",0.25,[[0.272,0.204],[0.544,0.408],[1.088,0.816],[2.72,2.04],[5.44,4.08],[13.6,10.2],[27.2,20.4],[54.4,40.8]]],
+["Axx","A40","51",0.2,[[0.48,0.36],[0.96,0.72],[1.92,1.44],[4.8,3.6],[9.6,7.2],[24.0,18.0],[48.0,36.0],[96.0,72.0]]],
+["Axx","A40","95",0.1,[[0.928,0.696],[1.856,1.392],[3.712,2.784],[9.28,6.96],[18.56,13.92],[46.4,34.8],[92.8,69.6],[185.6,139.2]]],
+["Axxx","A500","14",1.0,[[0.121,0.09],[0.241,0.181],[0.483,0.362],[1.206,0.905],[2.413,1.81],[6.032,4.524],[12.064,9.048],[24.128,18.096]]],
+["Axxx","A500","24",0.15,[[0.209,0.157],[0.418,0.313],[0.835,0.626],[2.088,1.566],[4.176,3.132],[10.44,7.83],[20.88,15.66],[41.76,31.32]]],
+["Axxx","A500","42",0.15,[[0.385,0.289],[0.77,0.578],[1.54,1.155],[3.851,2.888],[7.702,5.777],[19.256,14.442],[38.512,28.884],[77.024,57.768]]],
+["Axxx","A500","6",5.0,[[0.056,0.042],[0.111,0.084],[0.223,0.167],[0.557,0.418],[1.114,0.835],[2.784,2.088],[5.568,4.176],[11.136,8.352]]],
+["Axxx","A500","80",0.1,[[0.835,0.626],[1.67,1.253],[3.341,2.506],[8.352,6.264],[16.704,12.528],[41.76,31.32],[83.52,62.64],[167.04,125.28]]],
+["Axx","A50","29",0.25,[[0.262,0.197],[0.524,0.393],[1.049,0.786],[2.622,1.966],[5.243,3.932],[13.108,9.831],[26.216,19.662],[52.432,39.324]]],
+["Axx","A50","51",0.2,[[0.48,0.36],[0.96,0.72],[1.921,1.441],[4.802,3.602],[9.605,7.204],[24.012,18.009],[48.024,36.018],[96.048,72.036]]],
+["Axx","A50","95",0.1,[[1.09,0.818],[2.181,1.636],[4.362,3.271],[10.904,8.178],[21.808,16.356],[54.52,40.89],[109.04,81.78],[218.08,163.56]]],
+["A6xx","A615","15",0.5,[[0.131,0.098],[0.262,0.197],[0.525,0.394],[1.312,0.984],[2.624,1.968],[6.56,4.92],[13.12,9.84],[26.24,19.68]]],
+["A6xx","A615","25",0.25,[[0.218,0.163],[0.435,0.326],[0.87,0.653],[2.176,1.632],[4.352,3.264],[10.88,8.16],[21.76,16.32],[43.52,32.64]]],
+["A6xx","A615","45",0.15,[[0.394,0.295],[0.787,0.59],[1.574,1.181],[3.936,2.952],[7.872,5.904],[19.68,14.76],[39.36,29.52],[78.72,59.04]]],
+["A6xx","A615","7",2.0,[[0.061,0.046],[0.122,0.091],[0.243,0.182],[0.608,0.456],[1.216,0.912],[3.04,2.28],[6.08,4.56],[12.16,9.12]]],
+["A6xx","A655","15",0.5,[[0.131,0.098],[0.262,0.197],[0.525,0.394],[1.312,0.984],[2.624,1.968],[6.56,4.92],[13.12,9.84],[26.24,19.68]]],
+["A6xx","A655","25",0.25,[[0.218,0.163],[0.435,0.326],[0.87,0.653],[2.176,1.632],[4.352,3.264],[10.88,8.16],[21.76,16.32],[43.52,32.64]]],
+["A6xx","A655","45",0.15,[[0.394,0.295],[0.787,0.59],[1.574,1.181],[3.936,2.952],[7.872,5.904],[19.68,14.76],[39.36,29.52],[78.72,59.04]]],
+["A6xx","A655","7",2.0,[[0.061,0.046],[0.122,0.091],[0.243,0.182],[0.608,0.456],[1.216,0.912],[3.04,2.28],[6.08,4.56],[12.16,9.12]]],
+["Ax5","A65","25",0.3,[[0.218,0.174],[0.435,0.348],[0.87,0.696],[2.176,1.741],[4.352,3.482],[10.88,8.704],[21.76,17.408],[43.52,34.816]]],
+["Ax5","A65","45",0.076,[[0.419,0.335],[0.838,0.671],[1.677,1.341],[4.192,3.354],[8.384,6.707],[20.96,16.768],[41.92,33.536],[83.84,67.072]]],
+["Ax5","A65","90",0.025,[[0.726,0.581],[1.453,1.162],[2.906,2.324],[7.264,5.811],[14.528,11.622],[36.32,29.056],[72.64,58.112],[145.28,116.224]]],
+["Axxx","A700","14",1.0,[[0.122,0.091],[0.243,0.182],[0.486,0.365],[1.216,0.912],[2.432,1.824],[6.08,4.56],[12.16,9.12],[24.32,18.24]]],
+["Axxx","A700","24",0.15,[[0.211,0.158],[0.422,0.317],[0.845,0.634],[2.112,1.584],[4.224,3.168],[10.56,7.92],[21.12,15.84],[42.24,31.68]]],
+["Axxx","A700","42",0.15,[[0.384,0.288],[0.768,0.576],[1.536,1.152],[3.84,2.88],[7.68,5.76],[19.2,14.4],[38.4,28.8],[76.8,57.6]]],
+["Axxx","A700","6",5.0,[[0.054,0.041],[0.109,0.082],[0.218,0.163],[0.544,0.408],[1.088,0.816],[2.72,2.04],[5.44,4.08],[10.88,8.16]]],
+["Axxx","A700","80",0.1,[[0.832,0.624],[1.664,1.248],[3.328,2.496],[8.32,6.24],[16.64,12.48],[41.6,31.2],[83.2,62.4],[166.4,124.8]]],
+["Axx","A70","29",0.25,[[0.262,0.197],[0.525,0.394],[1.05,0.787],[2.624,1.968],[5.248,3.936],[13.12,9.84],[26.24,19.68],[52.48,39.36]]],
+["Axx","A70","51",0.2,[[0.48,0.36],[0.96,0.72],[1.92,1.44],[4.8,3.6],[9.6,7.2],[24.0,18.0],[48.0,36.0],[96.0,72.0]]],
+["Axx","A70","95",0.1,[[1.091,0.818],[2.182,1.637],[4.365,3.274],[10.912,8.184],[21.824,16.368],[54.56,40.92],[109.12,81.84],[218.24,163.68]]],
+["Ax8","Ax8","48",0.1,[[0.444,0.333],[0.888,0.666],[1.776,1.332],[4.44,3.33],[8.88,6.66],[22.2,16.65],[44.4,33.3],[88.8,66.6]]]
+];
+const data={G620a:{}};
+for(const [m,value] of Object.entries(initialG620a.G620a))data.G620a[m]={[value.lens]:value};
+for(const [s,m,l,min,sizes] of importedCatalog){
+  data[s]??={};data[s][m]??={};data[s][m][l]={lens:l,min,sizes};
+}
 const series=$('series'),model=$('model'),lens=$('lens'),distance=$('distance');
 function options(el,placeholder,values){el.replaceChildren(new Option(placeholder,''),...values.map(value=>new Option(value,value)));el.disabled=values.length===0;}
-function record(){return data[series.value]?.[model.value];}
+function lookup(s,m,l){
+ if(!Object.hasOwn(data,s)||!Object.hasOwn(data[s],m)||!Object.hasOwn(data[s][m],l))return null;
+ return data[s][m][l];
+}
+function record(){return lookup(series.value,model.value,lens.value);}
 function chooseSeries(initial=false){options(model,'모델 선택',Object.keys(data[series.value]||{}));if(initial)model.value='G620a 24 deg';chooseModel();}
-function chooseModel(){const current=record();options(lens,'렌즈 선택',current?[current.lens]:[]);if(current)lens.value=current.lens;render();}
+function chooseModel(){const choices=Object.keys(data[series.value]?.[model.value]||{}).sort((a,b)=>Number(a)-Number(b));options(lens,'렌즈 선택',choices);if(choices.length===1)lens.value=choices[0];render();}
 function render(){const item=record(),d=distance.valueAsNumber,valid=Number.isFinite(d)&&d>=.5&&d<=100;
-const show=Boolean(item&&lens.value===item.lens&&valid);$('badge').textContent='대기 중';
+const show=Boolean(item&&valid);$('badge').textContent='대기 중';
 for(const id of ['out-distance','out-width','out-height'])$(id).textContent='—';
 const notice=$('notice');notice.classList.remove('error');distance.removeAttribute('aria-invalid');
 if(!show){fov=null;lockedFrame=null;paint();notice.hidden=false;notice.textContent=!item||!lens.value?'시리즈, 모델, 렌즈를 선택해 주세요.':'직선거리를 0.5–100.0 m 사이로 입력해 주세요.';if(!valid){distance.setAttribute('aria-invalid','true');notice.classList.add('error');}return;}
@@ -52,6 +106,8 @@ const view={...defaultView}, space={x:10,z:14};
 const kinds={wall:{name:'벽',w:4,h:2.8,d:.25,color:'#b0c1d3'},box:{name:'박스',w:1.8,h:1.5,d:1.2,color:'#75a2d0'},cylinder:{name:'원통형 탱크',w:2,h:2.6,d:2,color:'#e8a365'}};
 const fields=['w','h','d','x','y','z','rx','ry','rz'];
 const heightInput=$('camera-height');
+const cameraPositionInputs={x:$('camera-x'),z:$('camera-z')};
+const cameraPosition={x:cameraPositionInputs.x.valueAsNumber,z:cameraPositionInputs.z.valueAsNumber};
 const pitchInput=$('camera-pitch'),yawInput=$('camera-yaw');
 let cameraHeight=heightInput.valueAsNumber,cameraPitch=pitchInput.valueAsNumber,cameraYaw=yawInput.valueAsNumber,aimHandle=null;
 let fov=null, selected=null, nextId=1, drag=null;
@@ -86,7 +142,8 @@ function paint(){
  const yaw=transform(0,view.azimuth,0),tilt=transform(view.elevation,0,0);
  const rot=p=>tilt(yaw(p));
  ctx.fillStyle='#0c1828';ctx.fillRect(0,0,W,H);
- const lensPoint=[0,cameraHeight,0];
+ const groundPoint=[cameraPosition.x,0,cameraPosition.z];
+ const lensPoint=[cameraPosition.x,cameraHeight,cameraPosition.z];
  const rotateAim=transform(cameraPitch,cameraYaw,0);
  const fromCamera=point=>plus(rotateAim(point),lensPoint);
  const [cameraX,cameraY,cameraZ]=fromCamera([0,0,-.275]);
@@ -95,7 +152,7 @@ function paint(){
  const floor=[[-space.x/2,0,-1],[space.x/2,0,-1],[space.x/2,0,space.z-1],[-space.x/2,0,space.z-1]];
  const far=fov?[[-fov.w/2,-fov.h/2,fov.d],[fov.w/2,-fov.h/2,fov.d],[fov.w/2,fov.h/2,fov.d],[-fov.w/2,fov.h/2,fov.d]].map(fromCamera):[];
  // Fit once in world coordinates, so changing only the viewing angles cannot pan or zoom.
- const points=[...floor,...far,...solids.flatMap(f=>f.points),lensPoint];
+ const points=[...floor,...far,...solids.flatMap(f=>f.points),groundPoint,lensPoint];
  const pivot=lockedFrame?.pivot??[0,1,2].map(i=>{const values=points.map(p=>p[i]);return (Math.min(...values)+Math.max(...values))/2;});
  const radius=lockedFrame?.radius??Math.max(.5,...points.map(p=>Math.hypot(...p.map((n,i)=>n-pivot[i]))));
  const scale=view.zoom*Math.min((W-140)/(2*radius),(H-100)/(2*radius),120);
@@ -108,7 +165,7 @@ function paint(){
  function label(p,text,color){ctx.font='600 16px system-ui';ctx.strokeStyle='#0c1828';ctx.lineWidth=4;ctx.strokeText(text,p[0],p[1]);ctx.fillStyle=color;ctx.fillText(text,p[0],p[1]);}
  polygon(floor.map(project),'#152b40','#527188',1.4);
  for(let i=1;i<10;i++){const t=i/10;line(project(mix(floor[0],floor[1],t)),project(mix(floor[3],floor[2],t)),'#2c465c');line(project(mix(floor[0],floor[3],t)),project(mix(floor[1],floor[2],t)),'#2c465c');}
- line(project([0,0,0]),project(lensPoint),'#9db4c8',2);
+ line(project(groundPoint),project(lensPoint),'#9db4c8',2);
  hitFaces=[];
  for(const f of solids.map(f=>({...f,view:f.points.map(rot)})).sort((a,b)=>depth(a.view)-depth(b.view))){
    const face=f.view.map(toScreen);
@@ -168,6 +225,7 @@ $('object-list').addEventListener('change',()=>{selected=Number($('object-list')
 $('object-remove').addEventListener('click',()=>{const i=objects.findIndex(o=>o.id===selected);if(i<0)return;objects.splice(i,1);selected=objects[Math.min(i,objects.length-1)]?.id??null;showObject();});
 for(const a of ['x','z']){const el=$('space-'+a);el.value=space[a].toFixed(1);el.min=.5;el.max=200;el.addEventListener('input',()=>validField(el,.5,200,v=>{space[a]=v;lockedFrame=null;}));}
 heightInput.addEventListener('input',()=>validField(heightInput,0,100,value=>{cameraHeight=value;lockedFrame=null;}));
+for(const axis of ['x','z']){const input=cameraPositionInputs[axis];input.addEventListener('input',()=>validField(input,-360,360,value=>{cameraPosition[axis]=value;lockedFrame=null;}));}
 pitchInput.addEventListener('input',()=>validField(pitchInput,-90,90,value=>{cameraPitch=value;lockedFrame=null;}));
 yawInput.addEventListener('input',()=>validField(yawInput,0,360,value=>{cameraYaw=value;lockedFrame=null;}));
 $('view-reset').addEventListener('click',()=>{lockedFrame=null;Object.assign(view,defaultView);paint();});
@@ -230,5 +288,65 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.add
 canvas.addEventListener('wheel',e=>{e.preventDefault();view.zoom=Math.max(.35,Math.min(5,view.zoom*Math.exp(-e.deltaY*.001)));paint();},{passive:false});
 add('cylinder',1.2,6);add('box',-2.7,4);
 
-series.addEventListener('change',()=>chooseSeries());model.addEventListener('change',chooseModel);lens.addEventListener('change',render);distance.addEventListener('input',render);chooseSeries(true);
+
+const sceneStatus=$('scene-status'),sceneFile=$('scene-file');
+const sceneVersion=1,sceneLimit=100;
+function snapshotScene(){
+ return {format:'flir-fov-scene',version:sceneVersion,
+   camera:{series:series.value,model:model.value,lens:lens.value,distance:distance.valueAsNumber,height:cameraHeight,yaw:cameraYaw,pitch:cameraPitch,x:cameraPosition.x,z:cameraPosition.z},
+   space:{x:space.x,z:space.z},view:{...view},
+   objects:objects.map(o=>({kind:o.kind,...Object.fromEntries(fields.map(key=>[key,o[key]]))}))};
+}
+function readScene(raw){
+ const fail=message=>{throw new Error(message);};
+ const number=(value,min,max)=>typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max;
+ if(!raw||raw.format!=='flir-fov-scene'||raw.version!==sceneVersion)fail('지원하는 장면 파일 형식이 아닙니다.');
+ const {camera:c,space:b,view:v,objects:list}=raw;
+ const exists=(container,key)=>typeof key==='string'&&!!container&&Object.hasOwn(container,key);
+ const entry=c?lookup(c.series,c.model,c.lens):null;
+ if(!c||!entry||entry.lens!==c.lens||!number(c.distance,.5,100)||!number(c.height,0,100)||!number(c.yaw,0,360)||!number(c.pitch,-90,90))fail('카메라 모델·렌즈 또는 거리와 각도 설정을 확인해 주세요.');
+ const x=Object.hasOwn(c,'x')?c.x:0,z=Object.hasOwn(c,'z')?c.z:0;
+ if(!number(x,-360,360)||!number(z,-360,360))fail('카메라 위치 X·Z는 -360~360 m 사이 숫자여야 합니다.');
+ if(!b||!number(b.x,.5,200)||!number(b.z,.5,200)||!v||!number(v.azimuth,-360,360)||!number(v.elevation,0,90)||!number(v.zoom,.35,5))fail('공간 크기 또는 보기 설정이 올바르지 않습니다.');
+ if(!Array.isArray(list)||list.length>sceneLimit)fail('물체 목록은 100개 이하로 저장할 수 있습니다.');
+ const clean=list.map((o,i)=>{
+   if(!o||!exists(kinds,o.kind)||!fields.every(k=>['w','h','d'].includes(k)?number(o[k],.1,100):number(o[k],-360,360))||(o.kind==='cylinder'&&o.w!==o.d))fail(`${i+1}번째 물체의 종류 또는 치수가 올바르지 않습니다.`);
+   return {id:i+1,kind:o.kind,color:kinds[o.kind].color,...Object.fromEntries(fields.map(k=>[k,o[k]]))};
+ });
+ return {camera:{...c,x,z},space:b,view:v,objects:clean};
+}
+function applyScene(saved){
+ const c=saved.camera;
+ series.value=c.series;
+ options(model,'모델 선택',Object.keys(data[c.series]));model.value=c.model;
+ options(lens,'렌즈 선택',Object.keys(data[c.series][c.model]).sort((a,b)=>Number(a)-Number(b)));lens.value=c.lens;
+ distance.value=c.distance;heightInput.value=cameraHeight=c.height;yawInput.value=cameraYaw=c.yaw;pitchInput.value=cameraPitch=c.pitch;
+ for(const control of [heightInput,yawInput,pitchInput])control.removeAttribute('aria-invalid');
+ for(const axis of ['x','z']){const input=cameraPositionInputs[axis];cameraPosition[axis]=c[axis];input.value=c[axis];input.removeAttribute('aria-invalid');}
+ for(const axis of ['x','z']){space[axis]=saved.space[axis];$('space-'+axis).value=space[axis];$('space-'+axis).removeAttribute('aria-invalid');}
+ for(const key of ['azimuth','elevation','zoom'])view[key]=saved.view[key];
+ objects.splice(0,objects.length,...saved.objects);nextId=objects.length+1;selected=objects[0]?.id??null;
+ lockedFrame=null;render();showObject();
+}
+function reportScene(text,bad=false){sceneStatus.textContent=text;sceneStatus.classList.toggle('error',bad);}
+$('scene-save').addEventListener('click',()=>{
+ try{
+   if(document.querySelector('input[aria-invalid="true"]'))throw new Error('범위를 벗어난 입력값을 먼저 확인해 주세요.');
+   const snapshot=snapshotScene();readScene(snapshot);
+   const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)+'\n'],{type:'application/json'}));
+   const link=document.createElement('a');link.href=url;link.download='flir-fov-scene.json';document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);reportScene('장면 파일을 다운로드했습니다.');
+ }catch(error){reportScene(error.message,true);}
+});
+$('scene-open').addEventListener('click',()=>sceneFile.click());
+sceneFile.addEventListener('change',async()=>{
+ const file=sceneFile.files[0];sceneFile.value='';if(!file)return;
+ try{
+   if(file.size>250000)throw new Error('장면 파일은 250KB 이하여야 합니다.');
+   let raw;try{raw=JSON.parse(await file.text());}catch{throw new Error('장면 파일의 JSON 내용을 읽을 수 없습니다.');}
+   const saved=readScene(raw);applyScene(saved);reportScene(`장면을 불러왔습니다. 물체 ${objects.length}개.`);
+ }catch(error){reportScene(`${error.message} 현재 장면은 유지했습니다.`,true);}
+});
+
+series.addEventListener('change',()=>chooseSeries());model.addEventListener('change',chooseModel);lens.addEventListener('change',render);distance.addEventListener('input',render);options(series,'시리즈 선택',Object.keys(data));series.value='G620a';chooseSeries(true);
 </script></body></html>
