@@ -7,7 +7,11 @@
 </style></head><body><main>
 <header><p class="kicker">고정식 카메라 · 화면 미리보기</p><h1>FLIR FOV Simulator</h1><p class="muted">FLIR 카메라의 시야와 직접 배치한 물체를 같은 3D 공간에서 확인합니다.</p></header>
 <div class="scene-files editor" aria-label="장면 파일"><div class="toolrow"><button id="scene-save" type="button">장면 저장</button><button id="scene-open" type="button">장면 불러오기</button></div><input id="scene-file" type="file" accept=".json,application/json" hidden><small class="hint">내 컴퓨터에 JSON 파일로 저장합니다. 파일을 열면 현재 장면이 교체됩니다.</small><p id="scene-status" class="hint" role="status"></p></div>
-<div class="layout"><aside aria-label="카메라 선택"><h2>카메라 및 거리</h2>
+<style>
+.camera-controls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.camera-controls button,.camera-keys button{border:1px solid #4b6a84;border-radius:7px;background:#1e374b;color:#ecf7fe;padding:6px 9px;font:inherit;cursor:pointer}.camera-controls button:disabled{opacity:.55;cursor:default}.camera-keys{display:flex;flex-wrap:wrap;gap:6px;padding:0 15px 8px}.camera-keys button{font-size:13px;border-inline-start:4px solid var(--camera-color)}.camera-keys button[aria-pressed=true]{background:#35546b;outline:1px solid #d2e3f4}
+</style>
+<div class="layout"><aside aria-label="카메라 선택"><h2>카메라 배치</h2>
+<label for="camera-list">편집할 카메라</label><select id="camera-list"></select><div class="camera-controls"><button id="camera-add" type="button">카메라 추가</button><button id="camera-remove" type="button">선택 카메라 삭제</button></div>
 <div><label for="series">1. 카메라 시리즈</label><select id="series"><option value="">시리즈 선택</option><option value="G620a" selected>G620a</option></select></div>
 <div><label for="model">2. 카메라 모델</label><select id="model"></select></div>
 <div><label for="lens">3. 렌즈 선택</label><select id="lens" aria-describedby="lens-hint"></select><small class="hint" id="lens-hint">모델에 맞는 렌즈를 자동 선택합니다.</small></div>
@@ -18,9 +22,10 @@
 <div class="controls pair"><div><label for="camera-x">8. 카메라 위치 X (m)</label><input id="camera-x" type="number" min="-360" max="360" step="any" value="0.0" aria-describedby="camera-coordinate-hint"></div><div><label for="camera-z">9. 카메라 위치 Z (m)</label><input id="camera-z" type="number" min="-360" max="360" step="any" value="0.0" aria-describedby="camera-coordinate-hint"></div></div>
 <small class="hint" id="camera-coordinate-hint">물체와 같은 바닥 좌표 기준 · X는 좌우, Z는 깊이</small>
 <div class="source">출처: 사용자가 공유한 <a href="https://flir.custhelp.com/app/answers/detail/a_id/6452" target="_blank" rel="noopener noreferrer">FLIR FOV 계산기</a> 캡처 기반</div></aside>
-<section aria-label="3D 시야 미리 보기"><div class="scene-head"><h2>3D 시야 미리 보기</h2><span id="badge" class="badge"></span></div>
-<div class="metrics" aria-live="polite"><div class="metric"><span>관측 거리</span><strong id="out-distance">—</strong></div><div class="metric"><span>수평거리</span><strong id="out-width">—</strong></div><div class="metric"><span>수직거리</span><strong id="out-height">—</strong></div></div><p id="notice" class="notice" role="status"></p>
-<div class="view-tools"><div class="toolrow"><small class="hint">조준점(◎)을 좌우·상하로 끌어 카메라 각도 조정 · 물체 드래그: 이동 · 빈 곳 드래그: 시점 회전 · 휠: 확대/축소</small><button id="view-reset" type="button">보기 초기화</button></div></div>
+<section aria-label="3D 시야 미리 보기"><div class="scene-head"><h2>3D 시야 미리 보기</h2><span id="badge" class="badge"></span></div><div id="camera-keys" class="camera-keys" role="group" aria-label="미리보기에서 카메라 선택"></div>
+<p id="camera-metrics-title" class="hint" style="margin:0;padding:0 15px 6px"></p>
+<div class="metrics" aria-live="polite" aria-labelledby="camera-metrics-title"><div class="metric"><span>관측 거리</span><strong id="out-distance">—</strong></div><div class="metric"><span>수평거리</span><strong id="out-width">—</strong></div><div class="metric"><span>수직거리</span><strong id="out-height">—</strong></div></div><p id="notice" class="notice" role="status"></p>
+<div class="view-tools"><div class="toolrow"><small class="hint">카메라 본체 클릭: 선택 · 선택한 조준점(◎) 드래그: 각도 조정 · 물체 드래그: 이동 · 빈 곳 드래그: 시점 회전 · 휠: 확대/축소</small><button id="view-reset" type="button">보기 초기화</button></div></div>
 <div class="stage-wrap"><canvas id="stage" width="1000" height="540" aria-label="OGI 카메라 시야와 물체를 볼 수 있는 3D 배치 장면"></canvas></div>
 <div class="legend"><span><i class="dot"></i>기하학적 시야</span><span><i class="dot tank"></i>현장 물체 · 시야 가림 판정 없음</span><span>점선: 카메라 시선 중심</span></div></section></div>
 <div class="workspace"><section class="editor" aria-label="공간 설정"><h2>공간 설정</h2><p class="muted">바닥 격자의 크기를 지정합니다. 카메라와 물체는 같은 바닥 좌표를 사용합니다. 카메라 X·Z를 바꿔도 바닥의 원점은 그대로입니다.</p><div class="controls pair"><div><label for="space-x" id="label-space-x">바닥 폭 X (m)</label><input id="space-x" type="number" step="any" inputmode="decimal"></div><div><label for="space-z" id="label-space-z">바닥 깊이 Z (m)</label><input id="space-z" type="number" step="any" inputmode="decimal"></div></div><small class="hint">좌표: X 좌우 · Y 높이 · Z 깊이. 보기 회전은 카메라나 물체의 위치·방향을 바꾸지 않습니다.</small></section>
@@ -86,31 +91,81 @@ function lookup(s,m,l){
  if(!Object.hasOwn(data,s)||!Object.hasOwn(data[s],m)||!Object.hasOwn(data[s][m],l))return null;
  return data[s][m][l];
 }
-function record(){return lookup(series.value,model.value,lens.value);}
-function chooseSeries(initial=false){options(model,'모델 선택',Object.keys(data[series.value]||{}));if(initial)model.value='G620a 24 deg';chooseModel();}
-function chooseModel(){const choices=Object.keys(data[series.value]?.[model.value]||{}).sort((a,b)=>Number(a)-Number(b));options(lens,'렌즈 선택',choices);if(choices.length===1)lens.value=choices[0];render();}
-function render(){const item=record(),d=distance.valueAsNumber,valid=Number.isFinite(d)&&d>=.5&&d<=100;
-const show=Boolean(item&&valid);$('badge').textContent='대기 중';
+function chooseSeries(){options(model,'모델 선택',Object.keys(data[series.value]||{}));chooseModel();}
+function chooseModel(){const choices=Object.keys(data[series.value]?.[model.value]||{}).sort((a,b)=>Number(a)-Number(b));options(lens,'렌즈 선택',choices);if(choices.length===1)lens.value=choices[0];updateOptics();}
+function updateOptics(){
+ Object.assign(activeCamera(),{series:series.value,model:model.value,lens:lens.value,distance:distance.valueAsNumber});
+ lockedFrame=null;syncCameraControls();render();
+}
+function fieldOfView(c){
+ const item=lookup(c.series,c.model,c.lens),d=c.distance;
+ if(!item||!(d>=.5&&d<=100))return null;
+ const exact=distances.indexOf(d);let w,h;
+ if(exact>=0){[w,h]=item.sizes[exact];}else{const i=distances.findIndex(x=>x>d),t=(d-distances[i-1])/(distances[i]-distances[i-1]);[w,h]=item.sizes[i-1].map((n,j)=>n+t*(item.sizes[i][j]-n));}
+ return {d,w,h,exact,min:item.min};
+}
+function render(){const active=activeCamera(), fov=fieldOfView(active),valid=active.distance>=.5&&active.distance<=100;
+$('camera-metrics-title').textContent=`${cameraName(active)} · 선택한 카메라의 시야 치수`;
+$('badge').textContent='대기 중';
 for(const id of ['out-distance','out-width','out-height'])$(id).textContent='—';
 const notice=$('notice');notice.classList.remove('error');distance.removeAttribute('aria-invalid');
-if(!show){fov=null;lockedFrame=null;paint();notice.hidden=false;notice.textContent=!item||!lens.value?'시리즈, 모델, 렌즈를 선택해 주세요.':'직선거리를 0.5–100.0 m 사이로 입력해 주세요.';if(!valid){distance.setAttribute('aria-invalid','true');notice.classList.add('error');}return;}
-const exact=distances.indexOf(d);let w,h;
-if(exact>=0){[w,h]=item.sizes[exact];}else{const i=distances.findIndex(x=>x>d),t=(d-distances[i-1])/(distances[i]-distances[i-1]);[w,h]=item.sizes[i-1].map((n,j)=>n+t*(item.sizes[i][j]-n));}
+if(!fov){paint();notice.hidden=false;notice.textContent=!valid?'직선거리를 0.5–100.0 m 사이로 입력해 주세요.':'시리즈, 모델, 렌즈를 선택해 주세요.';if(!valid){distance.setAttribute('aria-invalid','true');notice.classList.add('error');}return;}
+const {d,w,h,exact,min}=fov;
 $('badge').textContent=exact>=0?'FLIR 계산기 표 값':'표 사이 추정값';$('out-distance').textContent=meters(d);$('out-width').textContent=meters(w);$('out-height').textContent=meters(h);
-notice.hidden=d>=item.min;notice.textContent=d<item.min?`렌즈의 최소 초점 거리(${meters(item.min)})보다 가깝습니다. 시야 치수만 표시합니다.`:'';
-fov={d,w,h};lockedFrame=null;paint();}
+notice.hidden=d>=min;notice.textContent=d<min?`렌즈의 최소 초점 거리(${meters(min)})보다 가깝습니다. 시야 치수만 표시합니다.`:'';
+paint();}
 
 const canvas=$('stage'), ctx=canvas.getContext('2d'), axisNames=['x','y','z'];
 const defaultView={elevation:26,azimuth:42,zoom:1};
 const view={...defaultView}, space={x:10,z:14};
 const kinds={wall:{name:'벽',w:4,h:2.8,d:.25,color:'#b0c1d3'},box:{name:'박스',w:1.8,h:1.5,d:1.2,color:'#75a2d0'},cylinder:{name:'원통형 탱크',w:2,h:2.6,d:2,color:'#e8a365'}};
 const fields=['w','h','d','x','y','z','rx','ry','rz'];
-const heightInput=$('camera-height');
-const cameraPositionInputs={x:$('camera-x'),z:$('camera-z')};
-const cameraPosition={x:cameraPositionInputs.x.valueAsNumber,z:cameraPositionInputs.z.valueAsNumber};
-const pitchInput=$('camera-pitch'),yawInput=$('camera-yaw');
-let cameraHeight=heightInput.valueAsNumber,cameraPitch=pitchInput.valueAsNumber,cameraYaw=yawInput.valueAsNumber,aimHandle=null;
-let fov=null, selected=null, nextId=1, drag=null;
+const cameraPalette=['#72ebe0','#ffb481','#c5a4ff','#a9e078','#fc95ad','#7dc0ff','#f4de74','#b4beda','#fb8d74','#d1e7ab','#eeacf3','#90dee8'];
+const cameraDefaults={series:'G620a',model:'G620a 24 deg',lens:'23.6',distance:10,height:2,yaw:0,pitch:0,x:0,z:0};
+const poseInputs=Object.fromEntries(['height','yaw','pitch','x','z'].map(key=>[key,$('camera-'+key)]));
+const {yaw:yawInput,pitch:pitchInput}=poseInputs;
+const cameras=[{...cameraDefaults,id:1,swatch:0}];
+let activeCameraId=1,nextCameraId=2,aimHandle=null;
+const activeCamera=()=>cameras.find(c=>c.id===activeCameraId);
+const cameraName=c=>`카메라 ${c.id}`;
+let selected=null,nextId=1,drag=null;
+function syncCameraControls(){
+ const c=activeCamera(),list=$('camera-list');
+ list.replaceChildren(...cameras.map(item=>new Option(`${cameraName(item)} · ${item.model || '모델 미선택'}`,item.id)));
+ list.value=c.id;
+ $('camera-add').disabled=cameras.length===cameraPalette.length;
+ $('camera-remove').disabled=cameras.length===1;
+ const keys=$('camera-keys'),focusedId=keys.contains(document.activeElement)?document.activeElement.dataset.cameraId:null;
+ keys.replaceChildren(...cameras.map(item=>{
+   const key=document.createElement('button');key.type='button';key.textContent=cameraName(item);key.dataset.cameraId=item.id;
+   key.style.setProperty('--camera-color',cameraPalette[item.swatch]);key.setAttribute('aria-pressed',String(item.id===c.id));
+   key.addEventListener('click',()=>selectCamera(item.id));return key;
+ }));
+ if(focusedId)Array.from(keys.children).find(key=>key.dataset.cameraId===focusedId)?.focus({preventScroll:true});
+}
+function selectCamera(id){
+ const c=cameras.find(item=>item.id===id);if(!c)return;
+ activeCameraId=id;series.value=c.series;
+ options(model,'모델 선택',Object.keys(data[c.series]||{}));model.value=c.model;
+ options(lens,'렌즈 선택',Object.keys(data[c.series]?.[c.model]||{}).sort((a,b)=>Number(a)-Number(b)));lens.value=c.lens;
+ distance.value=Number.isFinite(c.distance)?c.distance:'';
+ for(const [key,input] of Object.entries(poseInputs)){input.value=c[key];input.removeAttribute('aria-invalid');}
+ syncCameraControls();render();
+}
+$('camera-list').addEventListener('change',event=>selectCamera(Number(event.target.value)));
+$('camera-add').addEventListener('click',()=>{
+ if(cameras.length>=cameraPalette.length)return;
+ const swatch=cameraPalette.findIndex((_,i)=>!cameras.some(c=>c.swatch===i));
+ let x=0;while(cameras.some(c=>Math.abs(c.x-x)<.5&&Math.abs(c.z)<.5))x=x>0?-x:2-x;
+ while(cameras.some(c=>c.id===nextCameraId))nextCameraId=nextCameraId%1e9+1;
+ const c={...cameraDefaults,id:nextCameraId,swatch,x};nextCameraId=nextCameraId%1e9+1;
+ cameras.push(c);lockedFrame=null;selectCamera(c.id);
+});
+$('camera-remove').addEventListener('click',()=>{
+ if(cameras.length<=1)return;
+ const i=cameras.findIndex(c=>c.id===activeCameraId);cameras.splice(i,1);lockedFrame=null;
+ selectCamera(cameras[Math.min(i,cameras.length-1)].id);
+});
 let currentFrame=null, lockedFrame=null, hitFaces=[];
 const objects=[];
 const radians=v=>(v%360)*Math.PI/180;
@@ -142,17 +197,17 @@ function paint(){
  const yaw=transform(0,view.azimuth,0),tilt=transform(view.elevation,0,0);
  const rot=p=>tilt(yaw(p));
  ctx.fillStyle='#0c1828';ctx.fillRect(0,0,W,H);
- const groundPoint=[cameraPosition.x,0,cameraPosition.z];
- const lensPoint=[cameraPosition.x,cameraHeight,cameraPosition.z];
- const rotateAim=transform(cameraPitch,cameraYaw,0);
- const fromCamera=point=>plus(rotateAim(point),lensPoint);
- const [cameraX,cameraY,cameraZ]=fromCamera([0,0,-.275]);
- const camera={kind:'box',w:.42,h:.27,d:.55,x:cameraX,y:cameraY,z:cameraZ,rx:cameraPitch,ry:cameraYaw,color:'#d2e3f4'};
- const solids=[...solid(camera),...objects.flatMap(solid)];
+ const setups=cameras.map(c=>{
+   const ground=[c.x,0,c.z],origin=[c.x,c.height,c.z],turn=transform(c.pitch,c.yaw,0),from=p=>plus(turn(p),origin);
+   const [x,y,z]=from([0,0,-.275]),color=cameraPalette[c.swatch],active=c.id===activeCameraId,fov=fieldOfView(c);
+   const faces=solid({kind:'box',w:.42,h:.27,d:.55,x,y,z,rx:c.pitch,ry:c.yaw,color}).map(face=>({...face,cameraId:c.id,edge:active?'#f5eead':face.edge}));
+   const far=fov?[[-fov.w/2,-fov.h/2,fov.d],[fov.w/2,-fov.h/2,fov.d],[fov.w/2,fov.h/2,fov.d],[-fov.w/2,fov.h/2,fov.d]].map(from):[];
+   return {c,color,active,ground,origin,from,faces,fov,far};
+ });
+ const solids=[...setups.flatMap(s=>s.faces),...objects.flatMap(solid)];
  const floor=[[-space.x/2,0,-1],[space.x/2,0,-1],[space.x/2,0,space.z-1],[-space.x/2,0,space.z-1]];
- const far=fov?[[-fov.w/2,-fov.h/2,fov.d],[fov.w/2,-fov.h/2,fov.d],[fov.w/2,fov.h/2,fov.d],[-fov.w/2,fov.h/2,fov.d]].map(fromCamera):[];
  // Fit once in world coordinates, so changing only the viewing angles cannot pan or zoom.
- const points=[...floor,...far,...solids.flatMap(f=>f.points),groundPoint,lensPoint];
+ const points=[...floor,...setups.flatMap(s=>[s.ground,s.origin,...s.far]),...solids.flatMap(f=>f.points)];
  const pivot=lockedFrame?.pivot??[0,1,2].map(i=>{const values=points.map(p=>p[i]);return (Math.min(...values)+Math.max(...values))/2;});
  const radius=lockedFrame?.radius??Math.max(.5,...points.map(p=>Math.hypot(...p.map((n,i)=>n-pivot[i]))));
  const scale=view.zoom*Math.min((W-140)/(2*radius),(H-100)/(2*radius),120);
@@ -165,17 +220,21 @@ function paint(){
  function label(p,text,color){ctx.font='600 16px system-ui';ctx.strokeStyle='#0c1828';ctx.lineWidth=4;ctx.strokeText(text,p[0],p[1]);ctx.fillStyle=color;ctx.fillText(text,p[0],p[1]);}
  polygon(floor.map(project),'#152b40','#527188',1.4);
  for(let i=1;i<10;i++){const t=i/10;line(project(mix(floor[0],floor[1],t)),project(mix(floor[3],floor[2],t)),'#2c465c');line(project(mix(floor[0],floor[3],t)),project(mix(floor[1],floor[2],t)),'#2c465c');}
- line(project(groundPoint),project(lensPoint),'#9db4c8',2);
+ for(const s of setups)line(project(s.ground),project(s.origin),s.color+'a0',s.active?2:1);
  hitFaces=[];
  for(const f of solids.map(f=>({...f,view:f.points.map(rot)})).sort((a,b)=>depth(a.view)-depth(b.view))){
    const face=f.view.map(toScreen);
    polygon(face,shade(f.color,f.shade),f.edge,f.edge==='#f5eead'?1.05:.52);
-   hitFaces.push({id:f.objectId,face});
+   hitFaces.push({id:f.objectId,cameraId:f.cameraId,face});
  }
  aimHandle=null;
- if(fov){const apex=project(lensPoint),p=far.map(project),target=project(fromCamera([0,0,fov.d]));
-   for(let i=0;i<4;i++)polygon([apex,p[i],p[(i+1)%4]],'#51ecea13','#72ebe0',1.35);
-   polygon(p,'#4fedea27','#91fff1',2);line(apex,target,'#b7f8ef',1.5,[6,5]);
+ for(const {active,color,origin,from,far,fov} of setups.slice().sort((a,b)=>Number(a.active)-Number(b.active))){
+   if(!fov)continue;
+   const apex=project(origin),p=far.map(project),target=project(from([0,0,fov.d]));
+   if(active){for(let i=0;i<4;i++)polygon([apex,p[i],p[(i+1)%4]],color+'13',color,1.35);}
+   else for(const point of p)line(apex,point,color+'bb',1);
+   polygon(p,active?color+'27':null,color,active?2:1);line(apex,target,color,active?1.5:1,[6,5]);
+   if(!active)continue;
    const rect=canvas.getBoundingClientRect(),r=12*canvas.width/Math.max(1,rect.width);
    aimHandle={x:target[0],y:target[1],r};
    ctx.beginPath();ctx.arc(...target,r*.72,0,2*Math.PI);ctx.fillStyle='#152b40';ctx.fill();ctx.strokeStyle='#ffe088';ctx.lineWidth=2.4;ctx.stroke();
@@ -183,7 +242,7 @@ function paint(){
    line([target[0],target[1]-r*.36],[target[0],target[1]+r*.36],'#ffe088',1.7);
    label([target[0]+r,target[1]-8],meters(fov.d),'#c5fcf3');
  }
- const loc=project(lensPoint);label([loc[0]+8,loc[1]-10],`OGI · ${meters(cameraHeight)}`,'#e2effd');
+ for(const {c,origin,color} of setups){const loc=project(origin);label([loc[0]+8,loc[1]-10],cameraName(c),color);}
  const corner=[55,H-55];
  const basis=[[1,0,0],[0,1,0],[0,0,1]], colors=['#ff9794','#92f0aa','#9cb9ff'];
  basis.forEach((v,i)=>{const [x,y]=rot(v),p=[corner[0]+x*31,corner[1]-y*31];line(corner,p,colors[i],2);label([p[0]+4,p[1]-3],axisNames[i].toUpperCase(),colors[i]);});
@@ -224,51 +283,70 @@ $('object-add').addEventListener('click',()=>add($('object-kind').value,Math.min
 $('object-list').addEventListener('change',()=>{selected=Number($('object-list').value);showObject();});
 $('object-remove').addEventListener('click',()=>{const i=objects.findIndex(o=>o.id===selected);if(i<0)return;objects.splice(i,1);selected=objects[Math.min(i,objects.length-1)]?.id??null;showObject();});
 for(const a of ['x','z']){const el=$('space-'+a);el.value=space[a].toFixed(1);el.min=.5;el.max=200;el.addEventListener('input',()=>validField(el,.5,200,v=>{space[a]=v;lockedFrame=null;}));}
-heightInput.addEventListener('input',()=>validField(heightInput,0,100,value=>{cameraHeight=value;lockedFrame=null;}));
-for(const axis of ['x','z']){const input=cameraPositionInputs[axis];input.addEventListener('input',()=>validField(input,-360,360,value=>{cameraPosition[axis]=value;lockedFrame=null;}));}
-pitchInput.addEventListener('input',()=>validField(pitchInput,-90,90,value=>{cameraPitch=value;lockedFrame=null;}));
-yawInput.addEventListener('input',()=>validField(yawInput,0,360,value=>{cameraYaw=value;lockedFrame=null;}));
+for(const [key,input] of Object.entries(poseInputs))input.addEventListener('input',()=>validField(input,Number(input.min),Number(input.max),value=>{activeCamera()[key]=value;lockedFrame=null;}));
 $('view-reset').addEventListener('click',()=>{lockedFrame=null;Object.assign(view,defaultView);paint();});
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// The projected aim point lies on a sphere of radius equal to the observation range.
+function startAim(camera){
+ const radius=fieldOfView(camera).d;
+ const forward=transform(camera.pitch,camera.yaw,0)([0,0,1]);
+ const tilt=transform(view.elevation,0,0),orbit=transform(0,view.azimuth,0);
+ const undoTilt=transform(-view.elevation,0,0),undoOrbit=transform(0,-view.azimuth,0);
+ const point=tilt(orbit(forward));
+ return {camera,radius,point,startPitch:camera.pitch,startYaw:camera.yaw,toWorld:p=>undoOrbit(undoTilt(p))};
+}
+function moveAim(aim,dx,dy){
+ if(!dx&&!dy){aim.camera.pitch=aim.startPitch;aim.camera.yaw=aim.startYaw;return;}
+ let x=aim.point[0]+dx,y=aim.point[1]-dy;
+ const length=Math.hypot(x,y);
+ if(length>1){x/=length;y/=length;}
+ // Keep the original depth side: the same pixel can represent two aim directions.
+ const z=(aim.point[2]<0?-1:1)*Math.sqrt(Math.max(0,1-x*x-y*y));
+ const [wx,wy,wz]=aim.toWorld([x,y,z]);
+ const horizontal=Math.hypot(wx,wz),degrees=180/Math.PI;
+ aim.camera.pitch=Math.atan2(-wy,horizontal)*degrees;
+ if(horizontal>1e-10)aim.camera.yaw=(Math.atan2(wx,wz)*degrees+360)%360;
+}
 function aimAt(e){
  if(!aimHandle)return false;
  const r=canvas.getBoundingClientRect();
  return Math.hypot((e.clientX-r.left)*canvas.width/r.width-aimHandle.x,(e.clientY-r.top)*canvas.height/r.height-aimHandle.y)<=aimHandle.r;
 }
-function objectAt(e){
+function hitAt(e){
  const box=canvas.getBoundingClientRect();
  const x=(e.clientX-box.left)*canvas.width/box.width,y=(e.clientY-box.top)*canvas.height/box.height;
  for(let i=hitFaces.length-1;i>=0;i--){
-   const {id,face}=hitFaces[i];
+   const {id,cameraId,face}=hitFaces[i];
    let inside=false;
    for(let j=0,k=face.length-1;j<face.length;k=j++){
      const [ax,ay]=face[j],[bx,by]=face[k];
      if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
    }
-   if(inside)return objects.find(o=>o.id===id);
+   if(inside)return cameraId?{cameraId}:{object:objects.find(o=>o.id===id)};
  }
 }
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0||drag)return;
- const aim=aimAt(e),object=aim?null:objectAt(e),rect=canvas.getBoundingClientRect();
+ const aim=aimAt(e),hit=aim?null:hitAt(e),object=hit?.object,rect=canvas.getBoundingClientRect();
+ if(hit?.cameraId){selectCamera(hit.cameraId);return;}
  canvas.setPointerCapture(e.pointerId);
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,object,rect,frame:currentFrame,aim,pitch:cameraPitch,yaw:cameraYaw};
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,object,rect,frame:currentFrame,aim:aim?startAim(activeCamera()):null};
  if(aim)canvas.style.cursor='crosshair';
  if(object){drag.origin=[object.x,object.z];selected=object.id;showObject();canvas.style.cursor='move';}
 });
 canvas.addEventListener('pointermove',e=>{
- if(!drag){canvas.style.cursor=aimAt(e)?'crosshair':objectAt(e)?'move':'';return;}
+ if(!drag){const hit=hitAt(e);canvas.style.cursor=aimAt(e)?'crosshair':hit?.cameraId?'pointer':hit?.object?'move':'';return;}
  if(drag.id!==e.pointerId)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(drag.aim){
    lockedFrame=drag.frame;
-   cameraPitch=clamp(Math.round((drag.pitch+dy*.35)*10)/10,-90,90);
-   const tenths=Math.round((drag.yaw+dx*.35)*10);
-   cameraYaw=((tenths%3600+3600)%3600)/10;
-   yawInput.value=cameraYaw.toFixed(1);
-   yawInput.removeAttribute('aria-invalid');
-   pitchInput.value=cameraPitch.toFixed(1);
-   pitchInput.removeAttribute('aria-invalid');
+   const {aim,rect,frame}=drag;
+   const pixelsPerRadius=frame.scale*aim.radius;
+   moveAim(aim,dx*canvas.width/(rect.width*pixelsPerRadius),dy*canvas.height/(rect.height*pixelsPerRadius));
+   if(aim.camera.id===activeCameraId){
+     yawInput.value=aim.camera.yaw.toFixed(1);yawInput.removeAttribute('aria-invalid');
+     pitchInput.value=aim.camera.pitch.toFixed(1);pitchInput.removeAttribute('aria-invalid');
+   }
  }else if(drag.object){
    if(!drag.moved&&Math.hypot(dx,dy)<3)return;
    drag.moved=true;lockedFrame=drag.frame;
@@ -285,48 +363,55 @@ canvas.addEventListener('pointermove',e=>{
  paint();
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(drag?.id!==e.pointerId)return;drag=null;canvas.style.cursor='';});
-canvas.addEventListener('wheel',e=>{e.preventDefault();view.zoom=Math.max(.35,Math.min(5,view.zoom*Math.exp(-e.deltaY*.001)));paint();},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(drag?.aim)return;view.zoom=Math.max(.35,Math.min(5,view.zoom*Math.exp(-e.deltaY*.001)));paint();},{passive:false});
 add('cylinder',1.2,6);add('box',-2.7,4);
 
 
 const sceneStatus=$('scene-status'),sceneFile=$('scene-file');
-const sceneVersion=1,sceneLimit=100;
+const sceneVersion=2,sceneLimit=100;
 function snapshotScene(){
  return {format:'flir-fov-scene',version:sceneVersion,
-   camera:{series:series.value,model:model.value,lens:lens.value,distance:distance.valueAsNumber,height:cameraHeight,yaw:cameraYaw,pitch:cameraPitch,x:cameraPosition.x,z:cameraPosition.z},
+   cameras:cameras.map(c=>({...c})),activeCameraId,
    space:{x:space.x,z:space.z},view:{...view},
    objects:objects.map(o=>({kind:o.kind,...Object.fromEntries(fields.map(key=>[key,o[key]]))}))};
 }
 function readScene(raw){
  const fail=message=>{throw new Error(message);};
  const number=(value,min,max)=>typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max;
- if(!raw||raw.format!=='flir-fov-scene'||raw.version!==sceneVersion)fail('지원하는 장면 파일 형식이 아닙니다.');
- const {camera:c,space:b,view:v,objects:list}=raw;
+ if(!raw||raw.format!=='flir-fov-scene'||![1,sceneVersion].includes(raw.version))fail('지원하는 장면 파일 형식이 아닙니다.');
+ const {space:b,view:v,objects:list}=raw;
  const exists=(container,key)=>typeof key==='string'&&!!container&&Object.hasOwn(container,key);
- const entry=c?lookup(c.series,c.model,c.lens):null;
- if(!c||!entry||entry.lens!==c.lens||!number(c.distance,.5,100)||!number(c.height,0,100)||!number(c.yaw,0,360)||!number(c.pitch,-90,90))fail('카메라 모델·렌즈 또는 거리와 각도 설정을 확인해 주세요.');
- const x=Object.hasOwn(c,'x')?c.x:0,z=Object.hasOwn(c,'z')?c.z:0;
- if(!number(x,-360,360)||!number(z,-360,360))fail('카메라 위치 X·Z는 -360~360 m 사이 숫자여야 합니다.');
+ const legacy=raw.version===1;
+ const entries=legacy?[{...raw.camera,id:1,swatch:0}]:raw.cameras;
+ if(!Array.isArray(entries)||!entries.length||entries.length>cameraPalette.length)fail(`카메라는 1~${cameraPalette.length}대까지 불러올 수 있습니다.`);
+ const ids=new Set(),swatches=new Set();
+ const cleanCameras=Array.from(entries,(c,i)=>{
+   const entry=c?lookup(c.series,c.model,c.lens):null;
+   if(!entry||!number(c.distance,.5,100)||!number(c.height,0,100)||!number(c.yaw,0,360)||!number(c.pitch,-90,90))fail(`${i+1}번째 카메라의 모델·렌즈 또는 거리와 각도를 확인해 주세요.`);
+   const x=legacy&&!Object.hasOwn(c,'x')?0:c.x,z=legacy&&!Object.hasOwn(c,'z')?0:c.z;
+   if(!number(x,-360,360)||!number(z,-360,360))fail(`${i+1}번째 카메라의 위치 X·Z는 -360~360 m 사이여야 합니다.`);
+   const {id,swatch,series,model,lens,distance,height,yaw,pitch}=c;
+   if(!Number.isInteger(id)||!number(id,1,1e9)||ids.has(id)||!Number.isInteger(swatch)||!number(swatch,0,cameraPalette.length-1)||swatches.has(swatch))fail('카메라 번호 또는 색상이 올바르지 않습니다.');
+   ids.add(id);swatches.add(swatch);return {id,swatch,series,model,lens,distance,height,yaw,pitch,x,z};
+ });
+ const selectedCameraId=legacy?1:raw.activeCameraId;
+ if(!ids.has(selectedCameraId))fail('선택한 카메라가 목록에 없습니다.');
  if(!b||!number(b.x,.5,200)||!number(b.z,.5,200)||!v||!number(v.azimuth,-360,360)||!number(v.elevation,0,90)||!number(v.zoom,.35,5))fail('공간 크기 또는 보기 설정이 올바르지 않습니다.');
  if(!Array.isArray(list)||list.length>sceneLimit)fail('물체 목록은 100개 이하로 저장할 수 있습니다.');
  const clean=list.map((o,i)=>{
    if(!o||!exists(kinds,o.kind)||!fields.every(k=>['w','h','d'].includes(k)?number(o[k],.1,100):number(o[k],-360,360))||(o.kind==='cylinder'&&o.w!==o.d))fail(`${i+1}번째 물체의 종류 또는 치수가 올바르지 않습니다.`);
    return {id:i+1,kind:o.kind,color:kinds[o.kind].color,...Object.fromEntries(fields.map(k=>[k,o[k]]))};
  });
- return {camera:{...c,x,z},space:b,view:v,objects:clean};
+ return {cameras:cleanCameras,activeCameraId:selectedCameraId,space:b,view:v,objects:clean};
 }
 function applyScene(saved){
- const c=saved.camera;
- series.value=c.series;
- options(model,'모델 선택',Object.keys(data[c.series]));model.value=c.model;
- options(lens,'렌즈 선택',Object.keys(data[c.series][c.model]).sort((a,b)=>Number(a)-Number(b)));lens.value=c.lens;
- distance.value=c.distance;heightInput.value=cameraHeight=c.height;yawInput.value=cameraYaw=c.yaw;pitchInput.value=cameraPitch=c.pitch;
- for(const control of [heightInput,yawInput,pitchInput])control.removeAttribute('aria-invalid');
- for(const axis of ['x','z']){const input=cameraPositionInputs[axis];cameraPosition[axis]=c[axis];input.value=c[axis];input.removeAttribute('aria-invalid');}
+ cameras.splice(0,cameras.length,...saved.cameras);
+ nextCameraId=Math.max(...cameras.map(c=>c.id))%1e9+1;
+ drag=null;
  for(const axis of ['x','z']){space[axis]=saved.space[axis];$('space-'+axis).value=space[axis];$('space-'+axis).removeAttribute('aria-invalid');}
  for(const key of ['azimuth','elevation','zoom'])view[key]=saved.view[key];
  objects.splice(0,objects.length,...saved.objects);nextId=objects.length+1;selected=objects[0]?.id??null;
- lockedFrame=null;render();showObject();
+ lockedFrame=null;selectCamera(saved.activeCameraId);showObject();
 }
 function reportScene(text,bad=false){sceneStatus.textContent=text;sceneStatus.classList.toggle('error',bad);}
 $('scene-save').addEventListener('click',()=>{
@@ -344,9 +429,9 @@ sceneFile.addEventListener('change',async()=>{
  try{
    if(file.size>250000)throw new Error('장면 파일은 250KB 이하여야 합니다.');
    let raw;try{raw=JSON.parse(await file.text());}catch{throw new Error('장면 파일의 JSON 내용을 읽을 수 없습니다.');}
-   const saved=readScene(raw);applyScene(saved);reportScene(`장면을 불러왔습니다. 물체 ${objects.length}개.`);
+   const saved=readScene(raw);applyScene(saved);reportScene(`장면을 불러왔습니다. 카메라 ${cameras.length}대 · 물체 ${objects.length}개.`);
  }catch(error){reportScene(`${error.message} 현재 장면은 유지했습니다.`,true);}
 });
 
-series.addEventListener('change',()=>chooseSeries());model.addEventListener('change',chooseModel);lens.addEventListener('change',render);distance.addEventListener('input',render);options(series,'시리즈 선택',Object.keys(data));series.value='G620a';chooseSeries(true);
+series.addEventListener('change',chooseSeries);model.addEventListener('change',chooseModel);lens.addEventListener('change',updateOptics);distance.addEventListener('input',updateOptics);options(series,'시리즈 선택',Object.keys(data));selectCamera(1);
 </script></body></html>
