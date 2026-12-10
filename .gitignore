@@ -1,0 +1,5 @@
+# Only reviewed project files are eligible for Git.
+/*
+!/.gitignore
+!/README.md
+!/index.html

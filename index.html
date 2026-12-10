@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G620a · OGI 3D 화각 미리보기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1420;color:#ebf3fb;font:15px/1.55 system-ui,sans-serif}main{max-width:1210px;margin:auto;padding:26px 24px}.kicker{color:#76e7e0;font-size:12px;font-weight:750;letter-spacing:.09em}h1{font-size:clamp(25px,4.4vw,38px);letter-spacing:-.04em;margin:4px 0}header{margin-bottom:21px}p{margin:0}.muted,small{color:#b2c3d7}.layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:15px;align-items:start}aside,section{background:#121f30;border:1px solid #304258;border-radius:14px;overflow:hidden}aside{padding:16px}h2{font-size:17px;margin:0 0 12px}label{display:block;color:#c2d3e5;font-size:13px;font-weight:650;margin:10px 0 4px}select,input{width:100%;border:1px solid #435873;border-radius:7px;background:#0c1826;color:#f2f8ff;font:inherit;padding:7px 9px;color-scheme:dark}select:focus-visible,input:focus-visible{outline:2px solid #75e9e1;outline-offset:1px}select:disabled{opacity:.5}.hint{display:block;margin-top:5px;font-size:12px}.source{margin-top:14px;padding-top:12px;border-top:1px solid #304258;font-size:12px;color:#b2c3d7}.source a{color:#82e5df}.scene-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:13px 16px}.scene-head h2{margin:0}.badge{color:#96e8e3;background:#193c48;border-radius:30px;padding:4px 9px;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 16px 12px;gap:8px}.metric{background:#0d1827;border:1px solid #293e56;border-radius:9px;padding:7px 10px}.metric span{display:block;font-size:12px;color:#b2c3d7}.metric strong{display:block;font-size:clamp(15px,2.4vw,23px);font-variant-numeric:tabular-nums}svg{display:block;width:100%;height:auto;background:#0d1929}svg text{font-family:system-ui,sans-serif;paint-order:stroke;stroke:#0d1929;stroke-width:4px;stroke-linejoin:round}.legend{padding:10px 16px;display:flex;flex-wrap:wrap;gap:7px 17px;border-top:1px solid #293e56;font-size:12px;color:#bdd0e2}.dot{width:8px;height:8px;display:inline-block;background:#73e6de;border-radius:2px;margin-right:5px}.dot.tank{background:#f4ae6b}.note{margin-top:10px;font-size:13px;color:#b2c3d7}.notice{padding:2px 16px 12px;font-size:12px;color:#c9d9eb;min-height:30px}.error{color:#ffd393}.notice[hidden]{display:none}@media(max-width:680px){main{padding:14px}.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px}aside h2,.source{grid-column:1/-1}aside h2{margin-bottom:0}}
+</style><style>
+#camera-height[aria-invalid=true],#camera-pitch[aria-invalid=true],#camera-yaw[aria-invalid=true]{outline:1px solid #ffd393}.workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px;align-items:start}.editor{padding:14px 16px}.editor h2{margin-bottom:7px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.toolrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.editor button,.view-tools button{border:1px solid #4b6a84;border-radius:7px;background:#1e374b;color:#ecf7fe;font:inherit;padding:6px 10px;cursor:pointer}.editor button:disabled{opacity:.55;cursor:default}.editor legend{font-weight:650;font-size:13px;color:#c4d8ea}.editor fieldset{margin:10px 0 0;border:1px solid #334b65;border-radius:8px;padding:3px 8px 8px;min-width:0}.editor fieldset label{margin-top:5px}.view-tools{padding:0 15px 12px}.view-tools .controls{align-items:end}.view-tools input{font-size:14px;padding:5px 7px}.view-tools .toolrow{align-items:center;justify-content:space-between}.stage-wrap{position:relative;line-height:0}.stage-wrap canvas{width:100%;height:auto;display:block;background:#0d1929;cursor:grab;touch-action:none;border-block:1px solid #293e56}.stage-wrap canvas:active{cursor:grabbing}.editor input[aria-invalid=true]{outline:1px solid #ffd393}.editor .hint,.view-tools .hint{line-height:1.45}@media(max-width:680px){.workspace{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><p class="kicker">고정식 OGI · 화면 미리보기</p><h1>OGI 카메라 3D 화각 시뮬레이터</h1><p class="muted">FLIR G620a의 시야와 직접 배치한 물체를 같은 3D 공간에서 확인합니다.</p></header>
+<div class="layout"><aside aria-label="카메라 선택"><h2>카메라 및 거리</h2>
+<div><label for="series">1. 카메라 시리즈</label><select id="series"><option value="">시리즈 선택</option><option value="G620a" selected>G620a</option></select></div>
+<div><label for="model">2. 카메라 모델</label><select id="model"></select></div>
+<div><label for="lens">3. 렌즈 선택</label><select id="lens" aria-describedby="lens-hint"></select><small class="hint" id="lens-hint">모델에 맞는 렌즈를 자동 선택합니다.</small></div>
+<div><label for="distance">4. 직선거리 (m)</label><input id="distance" type="number" min="0.5" max="100" step="any" value="10.0" aria-describedby="dist-hint"><small class="hint" id="dist-hint">시선 중심을 따라 잰 거리 · 0.5–100.0 m</small></div>
+<div><label for="camera-height">5. 카메라 높이 (m)</label><input id="camera-height" type="number" min="0" max="100" step="any" value="2.0" aria-describedby="camera-height-hint"><small class="hint" id="camera-height-hint">바닥에서 렌즈 중심까지 · 0.0–100.0 m</small></div>
+<div><label for="camera-yaw">6. 카메라 좌우각 (°)</label><input id="camera-yaw" type="number" min="0" max="360" step="any" value="0.0" aria-describedby="camera-yaw-hint"><small class="hint" id="camera-yaw-hint">0.0°는 +Z · 90.0°는 +X · 360.0°는 0.0°와 같은 방향</small></div>
+<div><label for="camera-pitch">7. 카메라 상하각 (°)</label><input id="camera-pitch" type="number" min="-90" max="90" step="any" value="0.0" aria-describedby="camera-pitch-hint"><small class="hint" id="camera-pitch-hint">−90.0°는 수직 위 · 0.0°는 수평 · +90.0°는 수직 아래</small></div>
+<div class="source">출처: 사용자가 공유한 <a href="https://flir.custhelp.com/app/answers/detail/a_id/6452" target="_blank" rel="noopener noreferrer">FLIR FOV 계산기</a> 캡처 3장</div></aside>
+<section aria-label="3D 시야 미리 보기"><div class="scene-head"><h2>3D 시야 미리 보기</h2><span id="badge" class="badge"></span></div>
+<div class="metrics" aria-live="polite"><div class="metric"><span>관측 거리</span><strong id="out-distance">—</strong></div><div class="metric"><span>수평거리</span><strong id="out-width">—</strong></div><div class="metric"><span>수직거리</span><strong id="out-height">—</strong></div></div><p id="notice" class="notice" role="status"></p>
+<div class="view-tools"><div class="toolrow"><small class="hint">조준점(◎)을 좌우·상하로 끌어 카메라 각도 조정 · 물체 드래그: 이동 · 빈 곳 드래그: 시점 회전 · 휠: 확대/축소</small><button id="view-reset" type="button">보기 초기화</button></div></div>
+<div class="stage-wrap"><canvas id="stage" width="1000" height="540" aria-label="OGI 카메라 시야와 물체를 볼 수 있는 3D 배치 장면"></canvas></div>
+<div class="legend"><span><i class="dot"></i>기하학적 시야</span><span><i class="dot tank"></i>현장 물체 · 시야 가림 판정 없음</span><span>점선: 카메라 시선 중심</span></div></section></div>
+<div class="workspace"><section class="editor" aria-label="공간 설정"><h2>공간 설정</h2><p class="muted">바닥 격자의 크기를 지정합니다. 카메라는 원점 바로 위에 있으며, 좌우각과 상하각으로 시야 방향을 조정합니다.</p><div class="controls pair"><div><label for="space-x" id="label-space-x">바닥 폭 X (m)</label><input id="space-x" type="number" step="any" inputmode="decimal"></div><div><label for="space-z" id="label-space-z">바닥 깊이 Z (m)</label><input id="space-z" type="number" step="any" inputmode="decimal"></div></div><small class="hint">좌표: X 좌우 · Y 높이 · Z 깊이. 보기 회전은 카메라나 물체의 위치·방향을 바꾸지 않습니다.</small></section>
+<section class="editor" aria-label="물체 편집"><h2>물체 편집</h2><div class="controls pair"><div><label for="object-kind">추가할 물체</label><select id="object-kind"><option value="wall">벽</option><option value="box">박스</option><option value="cylinder">원통형 탱크</option></select></div><div class="toolrow"><button id="object-add" type="button">물체 추가</button></div></div><label for="object-list">편집할 물체</label><select id="object-list"></select><p id="object-status" class="hint" role="status"></p>
+<fieldset id="object-fields"><legend>선택한 물체</legend><div class="controls"><div><label for="object-w" id="label-object-w">폭 X (m)</label><input id="object-w" type="number" step="any" inputmode="decimal"></div><div><label for="object-h" id="label-object-h">높이 Y (m)</label><input id="object-h" type="number" step="any" inputmode="decimal"></div><div><label for="object-d" id="label-object-d">깊이 Z (m)</label><input id="object-d" type="number" step="any" inputmode="decimal"></div><div><label for="object-x" id="label-object-x">위치 X (m)</label><input id="object-x" type="number" step="any" inputmode="decimal"></div><div><label for="object-y" id="label-object-y">중심 높이 Y (m)</label><input id="object-y" type="number" step="any" inputmode="decimal"></div><div><label for="object-z" id="label-object-z">위치 Z (m)</label><input id="object-z" type="number" step="any" inputmode="decimal"></div><div><label for="object-rx" id="label-object-rx">물체 회전 X (°)</label><input id="object-rx" type="number" step="any" inputmode="decimal"></div><div><label for="object-ry" id="label-object-ry">물체 회전 Y (°)</label><input id="object-ry" type="number" step="any" inputmode="decimal"></div><div><label for="object-rz" id="label-object-rz">물체 회전 Z (°)</label><input id="object-rz" type="number" step="any" inputmode="decimal"></div></div><div class="toolrow"><button id="object-remove" type="button">선택 물체 삭제</button></div></fieldset><small class="hint">마우스로는 X/Z 방향으로 이동합니다. 물체 높이를 바꿔도 밑면 높이는 유지됩니다. 들어 올리려면 중심 높이 Y를 조절하세요. 이 미리보기의 배치는 새로고침 시 초기화됩니다.</small></section></div><p class="note">표에 없는 거리는 인접한 두 표 값 사이를 추정합니다. 이 화면은 가스 검출 성능을 예측하지 않습니다.</p>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const meters=value=>`${value.toFixed(1)} m`;
+const distances=[0.5,1,2,5,10,25,50,100];
+// FLIR calculator captures: each pair is full horizontal span and full vertical span, in meters.
+const data={G620a:{'G620a 24 deg':{lens:'23.6',min:0.3,sizes:[[.209,.167],[.417,.334],[.835,.668],[2.086,1.669],[4.173,3.338],[10.432,8.346],[20.864,16.691],[41.728,33.382]]},'G620a 14.5 deg':{lens:'14.4',min:0.5,sizes:[[.126,.101],[.253,.202],[.506,.404],[1.264,1.011],[2.528,2.022],[6.320,5.056],[12.640,10.112],[25.280,20.224]]},'G620a 6 deg':{lens:'6',min:2,sizes:[[.052,.042],[.104,.083],[.209,.167],[.522,.417],[1.043,.835],[2.608,2.086],[5.216,4.173],[10.432,8.346]]}}};
+const series=$('series'),model=$('model'),lens=$('lens'),distance=$('distance');
+function options(el,placeholder,values){el.replaceChildren(new Option(placeholder,''),...values.map(value=>new Option(value,value)));el.disabled=values.length===0;}
+function record(){return data[series.value]?.[model.value];}
+function chooseSeries(initial=false){options(model,'모델 선택',Object.keys(data[series.value]||{}));if(initial)model.value='G620a 24 deg';chooseModel();}
+function chooseModel(){const current=record();options(lens,'렌즈 선택',current?[current.lens]:[]);if(current)lens.value=current.lens;render();}
+function render(){const item=record(),d=distance.valueAsNumber,valid=Number.isFinite(d)&&d>=.5&&d<=100;
+const show=Boolean(item&&lens.value===item.lens&&valid);$('badge').textContent='대기 중';
+for(const id of ['out-distance','out-width','out-height'])$(id).textContent='—';
+const notice=$('notice');notice.classList.remove('error');distance.removeAttribute('aria-invalid');
+if(!show){fov=null;lockedFrame=null;paint();notice.hidden=false;notice.textContent=!item||!lens.value?'시리즈, 모델, 렌즈를 선택해 주세요.':'직선거리를 0.5–100.0 m 사이로 입력해 주세요.';if(!valid){distance.setAttribute('aria-invalid','true');notice.classList.add('error');}return;}
+const exact=distances.indexOf(d);let w,h;
+if(exact>=0){[w,h]=item.sizes[exact];}else{const i=distances.findIndex(x=>x>d),t=(d-distances[i-1])/(distances[i]-distances[i-1]);[w,h]=item.sizes[i-1].map((n,j)=>n+t*(item.sizes[i][j]-n));}
+$('badge').textContent=exact>=0?'FLIR 계산기 표 값':'표 사이 추정값';$('out-distance').textContent=meters(d);$('out-width').textContent=meters(w);$('out-height').textContent=meters(h);
+notice.hidden=d>=item.min;notice.textContent=d<item.min?`렌즈의 최소 초점 거리(${meters(item.min)})보다 가깝습니다. 시야 치수만 표시합니다.`:'';
+fov={d,w,h};lockedFrame=null;paint();}
+
+const canvas=$('stage'), ctx=canvas.getContext('2d'), axisNames=['x','y','z'];
+const defaultView={elevation:26,azimuth:42,zoom:1};
+const view={...defaultView}, space={x:10,z:14};
+const kinds={wall:{name:'벽',w:4,h:2.8,d:.25,color:'#b0c1d3'},box:{name:'박스',w:1.8,h:1.5,d:1.2,color:'#75a2d0'},cylinder:{name:'원통형 탱크',w:2,h:2.6,d:2,color:'#e8a365'}};
+const fields=['w','h','d','x','y','z','rx','ry','rz'];
+const heightInput=$('camera-height');
+const pitchInput=$('camera-pitch'),yawInput=$('camera-yaw');
+let cameraHeight=heightInput.valueAsNumber,cameraPitch=pitchInput.valueAsNumber,cameraYaw=yawInput.valueAsNumber,aimHandle=null;
+let fov=null, selected=null, nextId=1, drag=null;
+let currentFrame=null, lockedFrame=null, hitFaces=[];
+const objects=[];
+const radians=v=>(v%360)*Math.PI/180;
+const trig=v=>[Math.cos(radians(v)),Math.sin(radians(v))];
+function transform(x,y,z){
+ const [cx,sx]=trig(x),[cy,sy]=trig(y),[cz,sz]=trig(z);
+ return ([a,b,c])=>{const B=b*cx-c*sx,C=b*sx+c*cx,A=a*cy+C*sy,D=-a*sy+C*cy;return [A*cz-B*sz,A*sz+B*cz,D];};
+}
+const plus=(p,q)=>p.map((n,i)=>n+q[i]);
+const mix=(p,q,t)=>p.map((n,i)=>n+(q[i]-n)*t);
+function solid(o){
+ const {w,h,d}=o;
+ let points, faces;
+ if(o.kind==='cylinder'){
+   const n=24;points=Array.from({length:2*n},(_,i)=>{const a=i%n*2*Math.PI/n;return [Math.cos(a)*w/2,i<n?-h/2:h/2,Math.sin(a)*d/2];});
+   const bottom=Array.from({length:n},(_,i)=>i),top=bottom.map(i=>i+n);
+   faces=[bottom,top,...bottom.map(i=>[i,(i+1)%n,(i+1)%n+n,i+n])];
+ }else{
+   points=[[-w/2,-h/2,-d/2],[w/2,-h/2,-d/2],[w/2,h/2,-d/2],[-w/2,h/2,-d/2],[-w/2,-h/2,d/2],[w/2,-h/2,d/2],[w/2,h/2,d/2],[-w/2,h/2,d/2]];
+   faces=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]];
+ }
+ const rotate=transform(o.rx||0,o.ry||0,o.rz||0);
+ return faces.map((indices,i)=>({objectId:o.id,points:indices.map(j=>plus(rotate(points[j]),[o.x,o.y,o.z])),color:o.color,edge:o.id===selected?'#f5eead':'#142235',shade:o.kind==='cylinder'?(i<2?.91:.76+.20*Math.cos(i*.26)):[.73,.94,.64,1,.83,.90][i]}));
+}
+function shade(hex,s){const n=parseInt(hex.slice(1),16);return `rgb(${[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*s)).join(',')})`;}
+function paint(){
+ const W=canvas.width,H=canvas.height;
+ // Turn around world-up first, then tilt the viewer; world-up stays vertical on-screen.
+ const yaw=transform(0,view.azimuth,0),tilt=transform(view.elevation,0,0);
+ const rot=p=>tilt(yaw(p));
+ ctx.fillStyle='#0c1828';ctx.fillRect(0,0,W,H);
+ const lensPoint=[0,cameraHeight,0];
+ const rotateAim=transform(cameraPitch,cameraYaw,0);
+ const fromCamera=point=>plus(rotateAim(point),lensPoint);
+ const [cameraX,cameraY,cameraZ]=fromCamera([0,0,-.275]);
+ const camera={kind:'box',w:.42,h:.27,d:.55,x:cameraX,y:cameraY,z:cameraZ,rx:cameraPitch,ry:cameraYaw,color:'#d2e3f4'};
+ const solids=[...solid(camera),...objects.flatMap(solid)];
+ const floor=[[-space.x/2,0,-1],[space.x/2,0,-1],[space.x/2,0,space.z-1],[-space.x/2,0,space.z-1]];
+ const far=fov?[[-fov.w/2,-fov.h/2,fov.d],[fov.w/2,-fov.h/2,fov.d],[fov.w/2,fov.h/2,fov.d],[-fov.w/2,fov.h/2,fov.d]].map(fromCamera):[];
+ // Fit once in world coordinates, so changing only the viewing angles cannot pan or zoom.
+ const points=[...floor,...far,...solids.flatMap(f=>f.points),lensPoint];
+ const pivot=lockedFrame?.pivot??[0,1,2].map(i=>{const values=points.map(p=>p[i]);return (Math.min(...values)+Math.max(...values))/2;});
+ const radius=lockedFrame?.radius??Math.max(.5,...points.map(p=>Math.hypot(...p.map((n,i)=>n-pivot[i]))));
+ const scale=view.zoom*Math.min((W-140)/(2*radius),(H-100)/(2*radius),120);
+ currentFrame={pivot,radius,scale};
+ const center=rot(pivot);
+ const toScreen=p=>[W/2+(p[0]-center[0])*scale,H/2-(p[1]-center[1])*scale];
+ const project=p=>toScreen(rot(p));
+ function polygon(points,fill,stroke,weight=1){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=weight;ctx.stroke();}}
+ function line(p,q,color,weight=1,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(...p);ctx.lineTo(...q);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();ctx.setLineDash([]);}
+ function label(p,text,color){ctx.font='600 16px system-ui';ctx.strokeStyle='#0c1828';ctx.lineWidth=4;ctx.strokeText(text,p[0],p[1]);ctx.fillStyle=color;ctx.fillText(text,p[0],p[1]);}
+ polygon(floor.map(project),'#152b40','#527188',1.4);
+ for(let i=1;i<10;i++){const t=i/10;line(project(mix(floor[0],floor[1],t)),project(mix(floor[3],floor[2],t)),'#2c465c');line(project(mix(floor[0],floor[3],t)),project(mix(floor[1],floor[2],t)),'#2c465c');}
+ line(project([0,0,0]),project(lensPoint),'#9db4c8',2);
+ hitFaces=[];
+ for(const f of solids.map(f=>({...f,view:f.points.map(rot)})).sort((a,b)=>depth(a.view)-depth(b.view))){
+   const face=f.view.map(toScreen);
+   polygon(face,shade(f.color,f.shade),f.edge,f.edge==='#f5eead'?1.05:.52);
+   hitFaces.push({id:f.objectId,face});
+ }
+ aimHandle=null;
+ if(fov){const apex=project(lensPoint),p=far.map(project),target=project(fromCamera([0,0,fov.d]));
+   for(let i=0;i<4;i++)polygon([apex,p[i],p[(i+1)%4]],'#51ecea13','#72ebe0',1.35);
+   polygon(p,'#4fedea27','#91fff1',2);line(apex,target,'#b7f8ef',1.5,[6,5]);
+   const rect=canvas.getBoundingClientRect(),r=12*canvas.width/Math.max(1,rect.width);
+   aimHandle={x:target[0],y:target[1],r};
+   ctx.beginPath();ctx.arc(...target,r*.72,0,2*Math.PI);ctx.fillStyle='#152b40';ctx.fill();ctx.strokeStyle='#ffe088';ctx.lineWidth=2.4;ctx.stroke();
+   line([target[0]-r*.36,target[1]],[target[0]+r*.36,target[1]],'#ffe088',1.7);
+   line([target[0],target[1]-r*.36],[target[0],target[1]+r*.36],'#ffe088',1.7);
+   label([target[0]+r,target[1]-8],meters(fov.d),'#c5fcf3');
+ }
+ const loc=project(lensPoint);label([loc[0]+8,loc[1]-10],`OGI · ${meters(cameraHeight)}`,'#e2effd');
+ const corner=[55,H-55];
+ const basis=[[1,0,0],[0,1,0],[0,0,1]], colors=['#ff9794','#92f0aa','#9cb9ff'];
+ basis.forEach((v,i)=>{const [x,y]=rot(v),p=[corner[0]+x*31,corner[1]-y*31];line(corner,p,colors[i],2);label([p[0]+4,p[1]-3],axisNames[i].toUpperCase(),colors[i]);});
+}
+function depth(points){return points.reduce((sum,p)=>sum+p[2],0)/points.length;}
+function showObject(){
+ const o=objects.find(item=>item.id===selected), exists=!!o;
+ $('object-list').replaceChildren(...(objects.length?objects.map(item=>new Option(`${kinds[item.kind].name} ${item.id}`,item.id)):[new Option('배치된 물체 없음','')]));
+ if(exists)$('object-list').value=selected;
+ $('object-list').disabled=!exists;$('object-fields').disabled=!exists;
+ $('object-status').textContent=exists?'선택한 물체는 노란 테두리로 표시됩니다.':'벽·박스·원통형 탱크를 추가할 수 있습니다.';
+ for(const k of fields){const el=$('object-'+k);el.value=exists?o[k].toFixed(1):'';el.removeAttribute('aria-invalid');}
+ $('label-object-w').textContent=o?.kind==='wall'?'길이 X (m)':o?.kind==='cylinder'?'지름 (m)':'폭 X (m)';
+ $('label-object-d').textContent=o?.kind==='wall'?'두께 Z (m)':'깊이 Z (m)';
+ $('object-d').parentElement.hidden=o?.kind==='cylinder';
+ paint();
+}
+function add(kind,x,z){const k=kinds[kind];const o={...k,id:nextId++,kind,x,y:k.h/2,z,rx:0,ry:0,rz:0};objects.push(o);selected=o.id;showObject();}
+function lowestObjectY(object){
+ let bottom=Infinity;
+ for(const face of solid(object))for(const point of face.points)bottom=Math.min(bottom,point[1]);
+ return bottom;
+}
+function setObjectField(object,key,value){
+ const bottom=key==='h'?lowestObjectY(object):null;
+ object[key]=value;
+ if(object.kind==='cylinder'&&key==='w')object.d=value;
+ if(bottom!==null){
+   object.y+=bottom-lowestObjectY(object);
+   $('object-y').value=object.y.toFixed(1);
+   $('object-y').removeAttribute('aria-invalid');
+   lockedFrame=null;
+ }
+}
+function validField(el,min,max,apply){const v=el.valueAsNumber;if(!Number.isFinite(v)||v<min||v>max){el.setAttribute('aria-invalid','true');return;}el.removeAttribute('aria-invalid');apply(v);paint();}
+for(const k of fields){const el=$('object-'+k),size=['w','h','d'].includes(k);el.min=size?.1:-360;el.max=size?100:360;el.addEventListener('input',()=>{const o=objects.find(item=>item.id===selected);if(!o)return;validField(el,Number(el.min),Number(el.max),v=>setObjectField(o,k,v));});}
+$('object-add').addEventListener('click',()=>add($('object-kind').value,Math.min(space.x/3,1.2),Math.min(space.z/2,4)));
+$('object-list').addEventListener('change',()=>{selected=Number($('object-list').value);showObject();});
+$('object-remove').addEventListener('click',()=>{const i=objects.findIndex(o=>o.id===selected);if(i<0)return;objects.splice(i,1);selected=objects[Math.min(i,objects.length-1)]?.id??null;showObject();});
+for(const a of ['x','z']){const el=$('space-'+a);el.value=space[a].toFixed(1);el.min=.5;el.max=200;el.addEventListener('input',()=>validField(el,.5,200,v=>{space[a]=v;lockedFrame=null;}));}
+heightInput.addEventListener('input',()=>validField(heightInput,0,100,value=>{cameraHeight=value;lockedFrame=null;}));
+pitchInput.addEventListener('input',()=>validField(pitchInput,-90,90,value=>{cameraPitch=value;lockedFrame=null;}));
+yawInput.addEventListener('input',()=>validField(yawInput,0,360,value=>{cameraYaw=value;lockedFrame=null;}));
+$('view-reset').addEventListener('click',()=>{lockedFrame=null;Object.assign(view,defaultView);paint();});
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+function aimAt(e){
+ if(!aimHandle)return false;
+ const r=canvas.getBoundingClientRect();
+ return Math.hypot((e.clientX-r.left)*canvas.width/r.width-aimHandle.x,(e.clientY-r.top)*canvas.height/r.height-aimHandle.y)<=aimHandle.r;
+}
+function objectAt(e){
+ const box=canvas.getBoundingClientRect();
+ const x=(e.clientX-box.left)*canvas.width/box.width,y=(e.clientY-box.top)*canvas.height/box.height;
+ for(let i=hitFaces.length-1;i>=0;i--){
+   const {id,face}=hitFaces[i];
+   let inside=false;
+   for(let j=0,k=face.length-1;j<face.length;k=j++){
+     const [ax,ay]=face[j],[bx,by]=face[k];
+     if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+   }
+   if(inside)return objects.find(o=>o.id===id);
+ }
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0||drag)return;
+ const aim=aimAt(e),object=aim?null:objectAt(e),rect=canvas.getBoundingClientRect();
+ canvas.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,object,rect,frame:currentFrame,aim,pitch:cameraPitch,yaw:cameraYaw};
+ if(aim)canvas.style.cursor='crosshair';
+ if(object){drag.origin=[object.x,object.z];selected=object.id;showObject();canvas.style.cursor='move';}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag){canvas.style.cursor=aimAt(e)?'crosshair':objectAt(e)?'move':'';return;}
+ if(drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(drag.aim){
+   lockedFrame=drag.frame;
+   cameraPitch=clamp(Math.round((drag.pitch+dy*.35)*10)/10,-90,90);
+   const tenths=Math.round((drag.yaw+dx*.35)*10);
+   cameraYaw=((tenths%3600+3600)%3600)/10;
+   yawInput.value=cameraYaw.toFixed(1);
+   yawInput.removeAttribute('aria-invalid');
+   pitchInput.value=cameraPitch.toFixed(1);
+   pitchInput.removeAttribute('aria-invalid');
+ }else if(drag.object){
+   if(!drag.moved&&Math.hypot(dx,dy)<3)return;
+   drag.moved=true;lockedFrame=drag.frame;
+   const [c,s]=trig(view.azimuth),sinTilt=Math.max(.18,Math.sin(radians(view.elevation)));
+   const u=dx*canvas.width/(drag.rect.width*drag.frame.scale),v=dy*canvas.height/(drag.rect.height*drag.frame.scale*sinTilt);
+   drag.object.x=clamp(drag.origin[0]+c*u-s*v,-360,360);
+   drag.object.z=clamp(drag.origin[1]+s*u+c*v,-360,360);
+   for(const axis of ['x','z'])$('object-'+axis).value=drag.object[axis].toFixed(1);
+ }else{
+   drag.x=e.clientX;drag.y=e.clientY;
+   view.azimuth=(view.azimuth+dx*.45)%360;
+   view.elevation=clamp(view.elevation+dy*.45,0,90);
+ }
+ paint();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(drag?.id!==e.pointerId)return;drag=null;canvas.style.cursor='';});
+canvas.addEventListener('wheel',e=>{e.preventDefault();view.zoom=Math.max(.35,Math.min(5,view.zoom*Math.exp(-e.deltaY*.001)));paint();},{passive:false});
+add('cylinder',1.2,6);add('box',-2.7,4);
+
+series.addEventListener('change',()=>chooseSeries());model.addEventListener('change',chooseModel);lens.addEventListener('change',render);distance.addEventListener('input',render);chooseSeries(true);
+</script></body></html>
